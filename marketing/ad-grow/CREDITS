@@ -1,0 +1,17 @@
+NextSlot · "Two studios", a Tabletop App Flythrough film (vertical 1080×1920, 30 fps, 35 s)
+
+Engine: the Tabletop App Flythrough style of the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar, MIT), as adapted for "11 pm"
+  (marketing/ad-flythrough): src/world.js, cards.js, voxel.js, anim.js, camera.js, post.js, main.js, captions.js, tools/camspeed.mjs,
+  audio/mix.py and audio/foley.py come from the style's demo (re-laid out for a vertical frame, NextSlot palette, English-only subtitles).
+  src/film.js, src/shots.js, audio/compose.py, audio/vo_timeline.py, tools/master.sh and tools/srt.py were written for NextSlot.
+  The renderer, sampler, TTS wrapper and procedural foley helpers are the library's core/ (MIT), not copied here.
+three.js (MIT), loaded from the library's node_modules.
+
+Fonts (SIL Open Font License 1.1): Montserrat and Inter.
+Voice-over: Kokoro-82M text-to-speech (Apache-2.0), voice af_heart (American English), offline.
+Music samples (CC0 1.0): VS Chamber Orchestra: Community Edition and the Versilian Community Sample Library (Versilian Studios):
+  marimba, vibraphone, glockenspiel, contrabass, contrabass pizz, cellos, violas, horn, timpani, suspended cymbal, claps, shaker.
+  Kick, room tone and all foley: synthesised in code.
+Brand: the NextSlot gear-clock icon (nextslot-icon.png) and wordmark belong to NextSlot.
+Everything on screen (phones, cards, the stylists, clients and chat bubbles in voxels, desk props) is drawn in code.
+Fictional: Glow Studio, the stylists, the clients and their names, every count shown. The chat screen is a generic chat list, not any real app.

@@ -1,0 +1,59 @@
+{
+ "dur": 35.0,
+ "lines": [
+  {
+   "id": "v01",
+   "t0": 0.5,
+   "t1": 3.378,
+   "en": "Two studios. Same skills. Same prices."
+  },
+  {
+   "id": "v02",
+   "t0": 4.1,
+   "t1": 5.963,
+   "en": "One runs on chats and a diary."
+  },
+  {
+   "id": "v03",
+   "t0": 6.7,
+   "t1": 8.048,
+   "en": "One runs on NextSlot."
+  },
+  {
+   "id": "v04",
+   "t0": 8.8,
+   "t1": 11.002,
+   "en": "At 10 clients a month, both look fine."
+  },
+  {
+   "id": "v05",
+   "t0": 12.2,
+   "t1": 14.363,
+   "en": "At 40, the chats take over her nights."
+  },
+  {
+   "id": "v06",
+   "t0": 15.6,
+   "t1": 19.622,
+   "en": "On NextSlot, 40 bookings just fill the calendar, deposits paid."
+  },
+  {
+   "id": "v07",
+   "t0": 20.6,
+   "t1": 23.628,
+   "en": "Then you open your space to other independent stylists."
+  },
+  {
+   "id": "v08",
+   "t0": 24.4,
+   "t1": 28.111,
+   "en": "NextSlot Studio invoices each one, and shows you the whole space."
+  },
+  {
+   "id": "v09",
+   "t0": 29.0,
+   "t1": 31.64,
+   "en": "Grow your business, not your admin. NextSlot."
+  }
+ ]
+}
