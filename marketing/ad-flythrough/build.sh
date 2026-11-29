@@ -23,6 +23,7 @@ node "$HERE/tools/camspeed.mjs" "$HERE/out/camspeed.json"
 "$PY" -I "$HERE/audio/compose.py"
 "$PY" -I "$HERE/audio/foley.py" "$HERE/out/events.json" "$HERE/out/camspeed.json" "$HERE/music/harmony.json" "$HERE/out/sfx.wav"
 "$PY" -I "$HERE/audio/mix.py" "$HERE/music/score.wav" "$HERE/out/sfx.wav" "$HERE/out/mix.wav" -4
+ffmpeg -v error -y -i "$HERE/out/mix.wav" -c:a flac -compression_level 8 "$HERE/audio/mix.flac"   # the mix render-mac.sh uses
 
 # picture, then the master
 node core/render/video.mjs "$HERE" --fps $FPS --workers 3 --size $SIZE --q n=$N --out "$HERE/out/video.mp4"

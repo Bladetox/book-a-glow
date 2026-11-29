@@ -19,3 +19,15 @@ cue map, sound, claims), `CREDITS`, `build.sh` (`LIB=/path/to/lemo-opuscar sh bu
 
 Claims: booking page, calendar, deposits and health metrics are on every plan; Nexty insights are on Professional (the
 card says so). Names, counts and dashboard figures are illustrative.
+
+## Render it on your Mac (fast)
+
+The cloud session has no GPU, so a render there takes about 2 hours. On a Mac the library uses Metal:
+
+```bash
+sh marketing/render-mac.sh ad-grow
+```
+
+The first run installs what's missing (Node, ffmpeg and uv via Homebrew; the Lemo-Opuscar library in `~/lemo-opuscar`).
+The soundtrack is already mixed in `audio/mix.flac`, so only the picture is rendered. `N=8` renders faster, with a little
+less motion blur; the default is 16. The same script renders "11 pm": `sh marketing/render-mac.sh ad-flythrough`.
