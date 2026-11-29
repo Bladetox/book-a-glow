@@ -10,7 +10,7 @@ def read(p):   # any PCM width (the score is 24-bit): let ffmpeg decode to float
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     return np.frombuffer(raw, '<f4').astype(np.float64).reshape(-1, 2)
 m, f = read(sys.argv[1]), read(sys.argv[2]); g = 10 ** (float(sys.argv[4] if len(sys.argv) > 4 else -3) / 20)
-N = int(float(os.environ.get('DUR', 35.0)) * SR); mix = np.zeros((N, 2))
+N = int(float(os.environ.get('DUR', 39.5)) * SR); mix = np.zeros((N, 2))
 f = f[:N] * g
 for c in range(2): f[:, c] = limit(f[:, c], .35)   # tame the slams so they sit in the music, not on top of it
 # the voice track, placed on the film clock

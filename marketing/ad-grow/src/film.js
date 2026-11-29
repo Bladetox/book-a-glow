@@ -1,7 +1,8 @@
-// NextSlot · "Two studios" — a Tabletop App Flythrough film, vertical 1080×1920, 35 s. One take over a dotted paper mat on an oak desk.
+// NextSlot · "Two studios" — a Tabletop App Flythrough film, vertical 1080×1920, 39.5 s. One take over a dotted paper mat on an oak desk.
 // A ruler splits the desk. Behind it, a studio run on chats and a paper diary; in front, the same studio on NextSlot. Both grow through
-// three stages (10 clients, 40 clients, other stylists joining). Behind the ruler, a queue forms and a tower of chat bubbles topples;
-// in front, every client lies down into the calendar and Studio invoices each stylist. All names and counts are illustrative.
+// three stages (10 clients, 40 clients, then "how do I grow from here?"). Behind the ruler, a queue forms, a tower of chat bubbles topples
+// and the next step is a pile of guesses; in front, every client lies down into the calendar, a dashboard appears, and Nexty reads it and
+// says what to do (the booking page reorders). All names and counts are illustrative.
 import * as THREE from 'three';
 import { card, dotPatch, pill, rbox } from './world.js';
 import { makeMonster } from './voxel.js';
@@ -22,12 +23,13 @@ export const T = {
   popW: 1.0, popN: 1.5,
   s1: 9.0,                     // stage 1: three clients a side, one per beat
   s2W: 12.0,                   // stage 2 behind the ruler: six clients on eighths
-  clock: 13.5, wobble: 14.4, topple: 14.9,
+  clock: 12.6, wobble: 14.4, topple: 14.9,
   s2N: 15.75,                  // stage 2 in front: six clients, half a beat apart
-  coins: 16.5, full: 18.6,
-  staff: 20.9,                 // stage 3: two stylists pop up on each half
-  slips: 21.5, studio: 22.5, inv: [25.0, 25.5, 26.0],
-  quiet: 28.3, titleDrop: 28.75, titleLand: 29.0,
+  coins: 16.3, full: 18.7,
+  slips: 21.0, dash: 23.6,      // stage 3: guesses behind the ruler; a dashboard slides in, in front
+  blank: 26.6,                  // "numbers mean nothing": a grey question floats over the dashboard
+  nexty: 29.6, press: 32.0, reorder: 32.3,   // Nexty lands on the dashboard; its action is pressed; the booking page reorders
+  quiet: 33.1, titleDrop: 33.6, titleLand: 33.85,
 };
 
 // ── the desk: one column of cards per half, laid out in depth so the vertical frame holds each half ──
@@ -38,7 +40,8 @@ export const CARDS = {
   phoneW: { c: V(-.05, 0, -.53), w: .3, h: .56, yaw: -.03 },     // and a phone full of chats
   phoneN: { c: V(-.05, 0, .43), w: .3, h: .56, yaw: .03 },       // in front: the booking page
   calN: { c: V(-.05, 0, 1.02), w: .38, h: .46, yaw: -.03 },      // and the calendar
-  studio: { c: V(.4, 0, 1.0), w: .34, h: .46, yaw: -.06 },       // NextSlot Studio (stage 3)
+  dash: { c: V(.4, 0, 1.0), w: .34, h: .46, yaw: -.06 },         // the dashboard (stage 3)
+  nexty: { c: V(.41, 0, 1.11), w: .34, h: .27, yaw: -.08 },       // Nexty's card, which lands on the dashboard
 };
 export const at = (n, u, v, y = TOP) => { const d = CARDS[n]; return V(u / 1000 - d.w / 2, y, v / 1000 - d.h / 2).applyAxisAngle(YAX, d.yaw).add(d.c); };
 
@@ -107,8 +110,10 @@ function drawBook(c, st) {
   K.txt(c, 'Glow Studio', 76, 74, { size: 22, wt: 800, font: K.SANS });
   K.txt(c, 'Book online', 77, 98, { size: 14, wt: 600, col: C.mute });
   c.fillStyle = C.line; c.fillRect(20, 124, w - 40, 2);
-  [['Lash Lift & Tint', 'R450'], ['Brow Lamination', 'R380'], ['Gel Overlay', 'R320']].forEach(([n, p], k) => {
-    const y = 140 + k * 74; c.fillStyle = '#fff'; K.rr(c, 18, y, w - 36, 62, 14); c.fill(); c.strokeStyle = C.line; c.lineWidth = 2; K.rr(c, 18, y, w - 36, 62, 14); c.stroke();
+  const SV = [['Gel Overlay', 'R320'], ['Brow Lamination', 'R380'], ['Lash Lift & Tint', 'R450']];
+  (st.re ? [SV[2], SV[0], SV[1]] : SV).forEach(([n, p], k) => {
+    const y = 140 + k * 74, hi = st.re && k === 0;
+    c.fillStyle = hi ? '#f3e7d6' : '#fff'; K.rr(c, 18, y, w - 36, 62, 14); c.fill(); c.strokeStyle = hi ? C.accent : C.line; c.lineWidth = hi ? 3 : 2; K.rr(c, 18, y, w - 36, 62, 14); c.stroke();
     K.txt(c, n, 34, y + 31, { size: 17, wt: 700, font: K.BODY }); K.txt(c, p, 266, y + 31, { size: 16, wt: 800, font: K.BODY, col: C.accentDk, align: 'right' });
   });
   // this month
@@ -135,22 +140,33 @@ function drawCal(c, st) {
     if (on) { c.fillStyle = '#fff'; c.fillRect(x + 8, y + 12, CAL.cw - 22, 5); c.fillRect(x + 8, y + 24, CAL.cw - 30, 5); }
   }
 }
-// NextSlot Studio: three independent stylists, one invoice each
-const STAFF = [['Lindiwe', 'Braids'], ['Mpho', 'Nails'], ['You', 'Lashes']];
-function drawStudio(c, st) {
+// the dashboard: numbers, a chart. Accurate, and on their own, silent
+function drawDash(c, st) {
   const w = 340, h = 460;
   K.cardBase(c, w, h, null, null);
-  c.fillStyle = C.accent; c.fillRect(24, 26, 15, 15);
-  K.txt(c, 'STUDIO', 50, 34, { size: 17, wt: 800, col: C.ink, ls: 3 });
-  K.txt(c, 'Shared space', 26, 70, { size: 23, wt: 800, font: K.SANS });
-  c.fillStyle = C.line; c.fillRect(20, 96, w - 40, 2);
-  STAFF.forEach(([n, s], k) => {
-    const y = 112 + k * 92; c.fillStyle = '#f6f1e8'; K.rr(c, 20, y, w - 40, 80, 12); c.fill();
-    K.txt(c, n, 36, y + 28, { size: 20, wt: 800, font: K.BODY }); K.txt(c, s, 36, y + 54, { size: 15, wt: 600, font: K.BODY, col: C.mute });
-    if (k < st.sent) { c.fillStyle = C.green; K.rr(c, 176, y + 24, 130, 32, 16); c.fill(); K.txt(c, 'INVOICE SENT', 241, y + 41, { size: 13, wt: 800, col: '#fff', align: 'center', ls: 1 }); }
-  });
-  c.fillStyle = C.ink; K.rr(c, 20, 392, w - 40, 48, 12); c.fill();
-  K.txt(c, 'Overview: 3 providers', 36, 417, { size: 17, wt: 800, font: K.BODY, col: '#fff' });
+  c.fillStyle = C.ink; c.fillRect(24, 26, 15, 15);
+  K.txt(c, 'DASHBOARD', 50, 34, { size: 17, wt: 800, col: C.ink, ls: 3 });
+  K.txt(c, 'November', 26, 70, { size: 23, wt: 800, font: K.SANS });
+  const tile = (x, y, k, v) => { c.fillStyle = '#f6f1e8'; K.rr(c, x, y, 140, 74, 12); c.fill(); K.txt(c, k, x + 14, y + 22, { size: 12, wt: 800, col: C.mute, ls: 1 }); K.txt(c, v, x + 14, y + 52, { size: 26, wt: 800, font: K.SANS }); };
+  tile(22, 92, 'REVENUE', 'R16 880'); tile(176, 92, 'BOOKINGS', '40'); tile(22, 176, 'REBOOKING', '41%'); tile(176, 176, 'AVG BOOKING', 'R422');
+  K.txt(c, 'BOOKINGS BY SERVICE', 24, 282, { size: 12, wt: 800, col: C.mute, ls: 1 });
+  [['Gel Overlay', 19], ['Brow Lamination', 12], ['Lash Lift & Tint', 9]].forEach(([n, v], k) => { const y = 300 + k * 50;
+    K.txt(c, n, 24, y + 14, { size: 14, wt: 700, font: K.BODY }); c.fillStyle = C.ink; K.rr(c, 24, y + 24, v * 14, 14, 4); c.fill(); K.txt(c, String(v), 30 + v * 14, y + 32, { size: 13, wt: 800, font: K.BODY, col: C.mute }); });
+}
+// Nexty: reads the numbers and says what to do (the real "Revenue Per Minute Gap" insight and its "Reorder Services" action)
+function drawNexty(c, st) {
+  const w = 340, h = 270;
+  K.cardBase(c, w, h, null, null, { bg: '#1e1a16', ink: '#fff', rule: '#3a332b', dark: 1 });
+  c.fillStyle = C.gold; c.beginPath(); c.arc(36, 34, 11, 0, 7); c.fill();
+  K.txt(c, 'NEXTY · IMPORTANT', 56, 35, { size: 13, wt: 800, col: '#d9c9ae', ls: 2 });
+  K.txt(c, 'Revenue Per Minute Gap', 22, 74, { size: 22, wt: 800, font: K.SANS, col: '#fff' });
+  K.txt(c, 'Lash Lift & Tint earns 1.9× more', 22, 108, { size: 15, wt: 600, font: K.BODY, col: '#e9dfcf' });
+  K.txt(c, 'per minute than Gel Overlay.', 22, 130, { size: 15, wt: 600, font: K.BODY, col: '#e9dfcf' });
+  K.txt(c, 'Move it to the top of your booking', 22, 160, { size: 15, wt: 800, font: K.BODY, col: C.gold });
+  K.txt(c, 'page. Under 30 seconds.', 22, 182, { size: 15, wt: 800, font: K.BODY, col: C.gold });
+  c.fillStyle = st.pressed ? C.accentDk : C.accent; K.rr(c, 22, 206, 176, 42, 21); c.fill();
+  K.txt(c, st.done ? 'Done ✓' : 'Reorder Services', 110, 228, { size: 16, wt: 800, font: K.BODY, col: '#fff', align: 'center' });
+  K.txt(c, 'Professional plan', 318, 228, { size: 11, wt: 700, col: '#a89a85', align: 'right' });
 }
 
 export function build(ctx) {
@@ -161,7 +177,7 @@ export function build(ctx) {
   const mk = (n, draw, init, thick) => { const d = CARDS[n], [c, x] = K.canvas(d.w * 1000, d.h * 1000, 3.4); cv[n] = x; draw(x, init); state[n] = JSON.stringify(init); const g = card(world, c, d.w, d.h, thick); g.position.copy(d.c); g.rotation.y = d.yaw; scene.add(g); cd[n] = g; };
   const re = (n, draw, st) => { const k = JSON.stringify(st); if (k === state[n]) return; state[n] = k; draw(cv[n], st); cd[n].userData.redraw(); };
   mk('diaryW', drawDiaryW, {}, .007); mk('phoneW', drawChats, { unread: 12, rows: 2 }, PH);
-  mk('phoneN', drawBook, { n: 0 }, PH); mk('calN', drawCal, { n: 0 }); mk('studio', drawStudio, { sent: 0 });
+  mk('phoneN', drawBook, { n: 0 }, PH); mk('calN', drawCal, { n: 0 }); mk('dash', drawDash, {}); mk('nexty', drawNexty, {}, .006);
 
   // the ruler that splits the desk, with printed ticks; plates on each side
   { const [c, x] = K.canvas(1700, 50, 2); x.fillStyle = '#e7d6b8'; x.fillRect(0, 0, 1700, 50); x.fillStyle = '#5b4a36';
@@ -183,7 +199,7 @@ export function build(ctx) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(TENT.w, TENT.h, .0012), [plain, plain, plain, plain, face, plain]), b = new THREE.Mesh(new THREE.BoxGeometry(TENT.w, TENT.h, .0012), plain);
     const dz = Math.sin(TENT.lean) * TENT.h / 2, hy = Math.cos(TENT.lean) * TENT.h / 2;
     f.position.set(0, hy, dz); f.rotation.x = -TENT.lean; b.position.set(0, hy, -dz); b.rotation.x = TENT.lean; f.castShadow = b.castShadow = true; tent.add(f, b);
-    tent.position.set(.34, 0, -.78); tent.rotation.y = -.15; }
+    tent.position.set(.36, 0, -.82); tent.rotation.y = -.15; }
 
   // desk props: a mug behind, scissors and a comb in front (it is a stylist's desk)
   { const mug = new THREE.Group(); const cup = new THREE.Mesh(new THREE.CylinderGeometry(.05, .046, .095, 40, 1, true), mat('#efe6da', .45, { side: THREE.DoubleSide })); cup.position.y = .0475; mug.add(cup);
@@ -201,15 +217,14 @@ export function build(ctx) {
   // ── cast ──
   const CELLP = .0052;
   const stylistW = makeMonster(personArt(0, STYLIST), CELLP, 'stylistW', .9), stylistN = makeMonster(personArt(0, STYLIST), CELLP, 'stylistN', .9);
-  const extras = [1, 2, 1, 2].map((k, i) => makeMonster(personArt(k + 2, STYLIST, ['#5a6b7a', '#7a4e5a', '#5a6b7a', '#7a4e5a'][i]), CELLP, 'extra' + i, .9));
-  [stylistW, stylistN, ...extras].forEach(m => scene.add(m.root));
-  const PLs = { W: V(.17, 0, -.17), N: V(.17, 0, .11), W2: V(.42, 0, -.26), W3: V(.5, 0, -.62), N2: V(.34, 0, .66), N3: V(.62, 0, .64) };
+  [stylistW, stylistN].forEach(m => scene.add(m.root));
+  const PLs = { W: V(.17, 0, -.17), N: V(.17, 0, .11) };
 
   // clients: nine on each side. Behind the ruler they queue in front of the phone; in front they hop onto the phone, then into the calendar
   const CELLC = .0042, NC = 9;
   const arrive = k => k < 3 ? T.s1 + k * .5 : null;                 // stage 1: quarter notes
   const arriveW = k => k < 3 ? arrive(k) : T.s2W + (k - 3) * .25;   // stage 2 behind: eighths
-  const arriveN = k => k < 3 ? arrive(k) : T.s2N + (k - 3) * .5;    // stage 2 in front: quarter notes (no rush)
+  const arriveN = k => k < 3 ? arrive(k) : T.s2N + (k - 3) * .375;  // stage 2 in front: dotted eighths (steady, no rush)
   const ENTRY_W = V(-.82, 0, -.15), ENTRY_N = V(-.82, 0, .1);
   const QUEUE = k => V(.0 - k * .066, 0, -.2 + (k % 2) * .012);
   const clientsW = [...Array(NC)].map((_, k) => makeMonster(personArt(k), CELLC, 'cw' + k, .9)), clientsN = [...Array(NC)].map((_, k) => makeMonster(personArt(k + 3), CELLC, 'cn' + k, .9));
@@ -223,16 +238,18 @@ export function build(ctx) {
   for (let k = 0; k < NC; k++) { const n = k < 3 ? 2 : 3; for (let j = 0; j < n; j++) BUB.push({ t: arriveW(k) + .35 + j * .125 }); }
   const TOWER = V(-.32, 0, -.42), STEP = .029;
   const bubbles = BUB.map((b, i) => { const m = makeMonster(toArt(BUBBLE, { W: '#d7e5f2', G: '#5f7690' }), .0048, 'bub' + i, .6); scene.add(m.root); return m; });
-  // stage 3 behind the ruler: paper slips and a red question
-  const SLIPS = [['Rent paid?', V(.5, 0, -.92), .2], ["Who's on at 2?", V(.58, 0, -.4), -.15], ['Did she pay me?', V(.36, 0, -.14), .1]];
-  const slips = SLIPS.map(([s, p, yaw]) => { const [c, x] = K.canvas(200, 90, 3); x.fillStyle = '#fff3c4'; x.fillRect(0, 0, 200, 90); K.grain(x, 200, 90, 3, 600); K.txt(x, s, 14, 48, { size: 22, wt: 800, font: K.BODY, col: '#3b3226' });
-    const g = card(world, c, .2, .09, .0015); g.position.copy(p); g.rotation.y = yaw; scene.add(g); return g; });
+  // stage 3 behind the ruler: the next step is a pile of guesses, and a red question
+  const SLIPS = [['Raise prices?', V(.4, 0, -.66), .2], ['Post more?', V(.5, 0, -.44), -.15], ['Which service pays?', V(.36, 0, -.28), .1]];
+  const slips = SLIPS.map(([s, p, yaw]) => { const [c, x] = K.canvas(250, 90, 3); x.fillStyle = '#fff3c4'; x.fillRect(0, 0, 250, 90); K.grain(x, 250, 90, 3, 600); K.txt(x, s, 14, 48, { size: 22, wt: 800, font: K.BODY, col: '#3b3226' });
+    const g = card(world, c, .25, .09, .0015); g.position.copy(p); g.rotation.y = yaw; scene.add(g); return g; });
   const huh = pill(world, '?', { h: .05, size: 60, bg: C.red, font: K.SANS, wt: 800 }); huh.castShadow = false;
   const paidPill = pill(world, 'DEPOSITS PAID', { h: .03, size: 40, bg: C.green, font: K.SANS, wt: 800 }); paidPill.castShadow = false;
+  const blank = pill(world, '?', { h: .06, size: 60, bg: '#9a9184', font: K.SANS, wt: 800 }); blank.castShadow = false;
+  const late = pill(world, '11:40 PM · STILL REPLYING', { h: .03, size: 40, bg: C.ink, font: K.SANS, wt: 800 }); late.castShadow = false;
   const illus = pill(world, 'ILLUSTRATIVE', { h: .02, size: 34, bg: C.ink, font: K.SANS, wt: 800 }); illus.castShadow = false;
   // coins: deposits stacking beside the calendar
   const NCOIN = 10, coins = new THREE.InstancedMesh(new THREE.CylinderGeometry(.022, .022, .006, 28), new THREE.MeshStandardMaterial({ color: C.gold, roughness: .35, metalness: .3 }), NCOIN); coins.castShadow = true; scene.add(coins);
-  const COINS = V(.26, 0, .88);
+  const COINS = V(.185, 0, .74);
 
   // the closing title: a big paper card that lands on the ruler
   const BIG = { w: .64, h: .3, c: V(-.04, 0, RULER_Z), yaw: .02 };
@@ -241,7 +258,7 @@ export function build(ctx) {
     x.drawImage(ICON, 30, 22, 112, 112);
     x.font = `800 84px ${K.SANS}`; x.letterSpacing = '-3px'; x.textBaseline = 'middle'; x.textAlign = 'left';
     x.fillStyle = '#000'; x.fillText('Next', 158, 82); const nw = x.measureText('Next').width; x.fillStyle = '#b88b52'; x.fillText('Slot', 158 + nw - 2, 82); x.letterSpacing = '0px';
-    K.txt(x, 'Grow your business,', 32, 178, { size: 40, wt: 800, font: K.SANS }); K.txt(x, 'not your admin.', 32, 222, { size: 40, wt: 800, font: K.SANS });
+    K.txt(x, 'Grow on answers,', 32, 178, { size: 40, wt: 800, font: K.SANS }); K.txt(x, 'not guesses.', 32, 222, { size: 40, wt: 800, font: K.SANS });
     K.txt(x, 'Start free at nextslot.co.za', 32, 272, { size: 26, wt: 800, font: K.SANS, col: C.accentDk });
     const g = card(world, c, BIG.w, BIG.h, .007); bigTitle.add(g); bigTitle.position.copy(BIG.c); bigTitle.rotation.y = BIG.yaw; }
   const bigAt = (u, v, y = .0075) => V(u / 1000 - BIG.w / 2, y, v / 1000 - BIG.h / 2).applyAxisAngle(YAX, BIG.yaw).add(BIG.c);
@@ -257,11 +274,13 @@ export function build(ctx) {
   const plateBox = (m, w) => () => [-1, 1].flatMap(sx => [-1, 1].map(sz => m.position.clone().add(V(sx * w / 2, 0, sz * .03))));
   ctx.read = [
     ['plates', 'WITHOUT A SYSTEM WITH NEXTSLOT', .6, 4.0, () => [...plateBox(plates[0], .36)(), ...plateBox(plates[1], .3)()]],
-    ['unread', '156 unread', T.s2W + 2.4, 15.3, uv('phoneW', 176, 66, 280, 102)],
-    ['month', '40 bookings DEPOSITS PAID', T.full, 20.4, uv('phoneN', 30, 430, 220, 520)],
-    ['late', '11:40 PM STILL REPLYING', T.clock + .3, 15.3, () => { const f = tent.children[0]; f.updateMatrixWorld(); return [[-.45, .1], [.45, .1], [-.45, .9], [.45, .9]].map(([x, y]) => V(x * TENT.w, (.5 - y) * TENT.h, .0007).applyMatrix4(f.matrixWorld)); }],
-    ['studio', 'Studio INVOICE SENT', T.inv[0] + .1, 28.2, uv('studio', 20, 100, 320, 400, TOP)],
-    ['title', 'Grow your business, not your admin.', T.titleLand + .1, DUR + 1, () => [bigAt(30, 150), bigAt(500, 150), bigAt(30, 240), bigAt(500, 240)]],
+    ['unread', 'unread', 4.4, 15.3, uv('phoneW', 176, 66, 280, 102)],
+    ['month', '40 bookings', T.full, 21.0, uv('phoneN', 30, 430, 220, 490)],
+    ['late', '11:40 PM · STILL REPLYING', T.clock + .3, T.topple, pillBox(late)],
+    ['dash', 'REVENUE R16 880 BOOKINGS 40 REBOOKING 41% AVG BOOKING R422', T.dash + .6, T.nexty, uv('dash', 20, 90, 320, 250, TOP)],
+    ['nexty1', 'Revenue Per Minute Gap', T.nexty + .3, T.quiet + .3, uv('nexty', 20, 56, 300, 90, .007)],
+    ['nexty2', 'Move it to the top of your booking page.', T.nexty + .5, T.quiet + .3, uv('nexty', 20, 146, 320, 196, .007)],
+    ['title', 'Grow on answers, not guesses.', T.titleLand + .1, DUR + 1, () => [bigAt(30, 150), bigAt(500, 150), bigAt(30, 240), bigAt(500, 240)]],
     ['cta', 'Start free at nextslot.co.za', T.titleLand + .1, DUR + 1, () => [bigAt(30, 258), bigAt(420, 258), bigAt(30, 286), bigAt(420, 286)]],
   ];
 
@@ -274,14 +293,15 @@ export function build(ctx) {
   BUB.forEach((b, i) => ev.push({ t: b.t, type: 'msg', k: i }));
   ev.push({ t: T.clock, type: 'tent' }, { t: T.wobble, type: 'wobble' }, { t: T.topple, type: 'topple' },
     ...[...Array(NCOIN)].map((_, i) => ({ t: T.coins + i * .25, type: 'coin', k: i })), { t: T.full, type: 'paid' },
-    ...[0, 1, 2, 3].map(i => ({ t: T.staff + i * .25, type: 'pop', k: i + 3 })), ...SLIPS.map((_, i) => ({ t: T.slips + i * .25, type: 'slip' })), { t: T.slips + .9, type: 'nope' },
-    { t: T.studio, type: 'slide' }, ...T.inv.map(t => ({ t, type: 'stamp' })), { t: T.titleDrop, type: 'drop' }, { t: T.titleLand, type: 'titleLand' });
+    ...SLIPS.map((_, i) => ({ t: T.slips + i * .25, type: 'slip' })), { t: T.slips + .9, type: 'nope' },
+    { t: T.dash, type: 'slide' }, { t: T.blank, type: 'blank' }, { t: T.nexty - .25, type: 'drop' }, { t: T.nexty, type: 'land', v: .6 }, { t: T.nexty + .05, type: 'nexty' },
+    { t: T.press, type: 'stamp' }, { t: T.reorder, type: 'reorder' }, { t: T.titleDrop, type: 'drop' }, { t: T.titleLand, type: 'titleLand' });
 
   // ── subjects for the camera ──
   const topOfTower = t => TOWER.clone().setY(Math.min(BUB.filter(b => t >= b.t + .4).length, 24) * STEP * .55 + .05);
   Object.assign(ctx.subj, {
     mid: () => V(-.03, .03, -.03), back: () => V(-.05, .02, -.74), front: () => V(-.05, .02, .74), tower: topOfTower,
-    stage: () => V(-.12, .02, -.02), studio: () => at('studio', 170, 230, .01), final: () => V(.0, 0, .0),
+    stage: () => V(-.12, .02, -.02), dash: () => at('dash', 170, 250, .01), act: () => V(.2, .02, .76), guess: () => V(.3, .03, -.45), final: () => V(.0, 0, .0),
   });
 
   // ── per frame ──
@@ -293,23 +313,24 @@ export function build(ctx) {
     re('diaryW', drawDiaryW, { full: t >= T.s2W + 1 ? 1 : 0 });
     let filled = 0; for (let k = 0; k < NC; k++) if (t >= landN(k) + .2) filled = fillTo(k);
     re('calN', drawCal, { n: filled });
-    re('phoneN', drawBook, { n: filled, paid: t >= T.full ? 1 : 0 });
-    re('studio', drawStudio, { sent: T.inv.filter(x => t >= x).length });
-    // the Studio card slides in from the right edge at stage 3
-    { const p = eio(seg(t, T.studio, T.studio + .5)); cd.studio.visible = t >= T.studio - .01; cd.studio.position.x = CARDS.studio.c.x + (1 - p) * .7; }
+    re('phoneN', drawBook, { n: filled, paid: t >= T.full ? 1 : 0, re: t >= T.reorder ? 1 : 0 });
+    re('nexty', drawNexty, { pressed: t >= T.press && t < T.press + .25 ? 1 : 0, done: t >= T.press + .25 ? 1 : 0 });
+    // the dashboard slides in from the right edge at stage 3; Nexty's card drops onto it
+    { const p = eio(seg(t, T.dash, T.dash + .5)); cd.dash.visible = t >= T.dash - .01; cd.dash.position.x = CARDS.dash.c.x + (1 - p) * .7; }
+    { const f = seg(t, T.nexty - .3, T.nexty), d = t - T.nexty; cd.nexty.visible = t >= T.nexty - .3;
+      cd.nexty.position.y = .0055 + (1 - ei(f)) * .35 + (d > 0 && d < .3 ? .008 * Math.sin(Math.PI * d / .3) * (1 - d / .3) : 0); }
 
     // plates in the opening and the wide shots
     { const a = Math.max(seg(t, .5, .9) * (1 - seg(t, 4.0, 4.3)), seg(t, 8.6, 9.0) * (1 - seg(t, 11.9, 12.2)), seg(t, 20.4, 20.8) * (1 - seg(t, 24.0, 24.3)), seg(t, T.quiet, T.quiet + .4)); plates.forEach(m => { m.visible = a > .01; m.material.opacity = a; }); }
 
-    // the two stylists: identical, one on each half; then two more join each side
+    // the two stylists: identical, one on each half
     { const pw = pop(t, T.popW, .45, .05), pn = pop(t, T.popN, .45, .05), bw = beatBounce(t, T.popW + .6, DUR, .008), bn = beatBounce(t, T.popN + .6, DUR, .008, .25);
       // behind the ruler she slumps as the night goes on; in front she keeps the beat
-      const slump = ss(seg(t, T.clock, T.clock + .6)) * (1 - ss(seg(t, T.topple + 1.5, T.topple + 2.2)));
+      const slump = Math.max(ss(seg(t, T.clock, T.clock + .6)) * (1 - ss(seg(t, T.topple + 1.5, T.topple + 2.2))), ss(seg(t, T.slips + .9, T.slips + 1.4)) * .8);
       stylistW.set({ pos: PLs.W.clone().add(V(0, pw.y + (slump ? 0 : bw.y), 0)), vis: t >= T.popW, e: pw.e, hinge: pw.hinge, sq: pw.sq * (slump ? 1 - .12 * slump : bw.sq), tiltX: .25 * slump, yaw: -.2 });
       stylistN.set({ pos: PLs.N.clone().add(V(0, pn.y + bn.y, 0)), vis: t >= T.popN, e: pn.e, hinge: pn.hinge, sq: pn.sq * bn.sq, yaw: -.2 });
       stylistW.blink(slump > .5 ? true : (t % 2.3) < .12); stylistN.blink((t + .9) % 2.1 < .12);
-      [['W2', 0], ['N2', 1], ['W3', 2], ['N3', 3]].forEach(([p, i]) => { const pp = pop(t, T.staff + i * .25, .4, .05), bb = beatBounce(t, T.staff + .6 + i * .25, DUR, .007, i * .12);
-        extras[i].set({ pos: PLs[p].clone().add(V(0, pp.y + bb.y, 0)), vis: t >= T.staff + i * .25, e: pp.e, hinge: pp.hinge, sq: pp.sq * bb.sq, yaw: -.3 + i * .1 }); extras[i].blink((t + i * .6) % 2.2 < .12); }); }
+    }
 
     // clients behind the ruler: pop at the left edge, one hop into the queue, then wait (impatient bounce)
     clientsW.forEach((m, k) => { const t0 = arriveW(k), P0 = pop(t, t0, .3, .03);
@@ -342,18 +363,21 @@ export function build(ctx) {
       }
       m.set({ pos, vis: t >= t0, e: 1, hinge: 1, sq: 1, yaw: Math.sin(i * 1.9) * .25, spinX, spinZ, tiltZ: tiltZ + Math.sin(i * 2.7) * .06 });
     });
-    // the late-night tent folds up behind the diary
+    // the late-night tag rides the top of the tower until it topples
+    { const p = back(seg(t, T.clock, T.clock + .25), 2.2), top = topOfTower(t); late.visible = t >= T.clock && t < T.topple + .1; late.scale.setScalar(Math.max(.001, p * (1 - ss(seg(t, T.topple - .1, T.topple + .1))))); late.position.set(top.x + .02, top.y * 2 - .02 + .06, top.z); late.face(ctx.camera); }
+    // the late-night tent folds up behind the diary (seen in the wide shots)
     { const p = back(seg(t, T.clock, T.clock + .35), 1.8); tent.visible = t >= T.clock; tent.scale.set(1, Math.max(.001, p), 1); }
 
     // coins (deposits) stack beside the calendar, one per beat
     for (let i = 0; i < NCOIN; i++) { const t0 = T.coins + i * .25, f = seg(t, t0 - .25, t0), p = COINS.clone().setY(.003 + i * .0062);
       const pos = p.clone(); pos.y += (1 - ei(f)) * .25; m4.compose(t >= t0 - .25 ? pos : V(0, -1, 0), q.identity(), V(1, 1, 1).multiplyScalar(t >= t0 - .25 ? 1 : 1e-4)); coins.setMatrixAt(i, m4); }
     coins.instanceMatrix.needsUpdate = true;
-    { const p = back(seg(t, T.full, T.full + .25), 2.2); paidPill.visible = t >= T.full && t < 20.4; paidPill.scale.setScalar(Math.max(.001, p * (1 - ss(seg(t, 20.1, 20.4))))); paidPill.position.copy(COINS).setY(.12); paidPill.face(ctx.camera); }
+    { const p = back(seg(t, T.full, T.full + .25), 2.2); paidPill.visible = t >= T.full && t < 20.9; paidPill.scale.setScalar(Math.max(.001, p * (1 - ss(seg(t, 20.6, 20.9))))); paidPill.position.set(-.05, .1, .76); paidPill.face(ctx.camera); }
     { const p = back(seg(t, 9.6, 9.85), 2.2); illus.visible = t >= 9.6 && t < 12.0; illus.scale.setScalar(Math.max(.001, p * (1 - ss(seg(t, 11.7, 12.0))))); illus.position.set(-.02, .085, -.08); illus.face(ctx.camera); }
     // stage 3 behind the ruler: paper slips drop, a red question rises
     slips.forEach((g, i) => { const t0 = T.slips + i * .25, f = seg(t, t0 - .2, t0); g.visible = t >= t0 - .2; g.position.y = (1 - ei(f)) * .2; g.rotation.z = (1 - f) * .3; });
-    { const p = back(seg(t, T.slips + .9, T.slips + 1.15), 2.2); huh.visible = t >= T.slips + .9 && t < T.quiet; huh.scale.setScalar(Math.max(.001, p)); huh.position.set(.44, .15, -.5); huh.face(ctx.camera); }
+    { const p = back(seg(t, T.blank, T.blank + .25), 2.2); blank.visible = t >= T.blank && t < T.nexty - .3; blank.scale.setScalar(Math.max(.001, p * (1 - ss(seg(t, T.nexty - .5, T.nexty - .3))))); blank.position.copy(at('dash', 250, 120, .1)); blank.face(ctx.camera); }
+    { const p = back(seg(t, T.slips + .9, T.slips + 1.15), 2.2); huh.visible = t >= T.slips + .9 && t < T.quiet; huh.scale.setScalar(Math.max(.001, p)); huh.position.set(.46, .14, -.58); huh.face(ctx.camera); }
 
     for (const d of dots) d.update(t);
     // the title card falls onto the ruler and squashes; the late tent folds away

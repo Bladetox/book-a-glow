@@ -1,11 +1,67 @@
 [
- {"id": "v01", "text": "Two studios. Same skills. Same prices.", "voice": "af_heart", "speed": 1.0},
- {"id": "v02", "text": "One runs on chats and a diary.", "voice": "af_heart", "speed": 1.0},
- {"id": "v03", "text": "One runs on Next Slot.", "voice": "af_heart", "speed": 1.0, "sub": "One runs on NextSlot."},
- {"id": "v04", "text": "At ten clients a month, both look fine.", "voice": "af_heart", "speed": 1.0, "sub": "At 10 clients a month, both look fine."},
- {"id": "v05", "text": "At forty, the chats take over her nights.", "voice": "af_heart", "speed": 1.0, "sub": "At 40, the chats take over her nights."},
- {"id": "v06", "text": "On Next Slot, forty bookings just fill the calendar, deposits paid.", "voice": "af_heart", "speed": 1.0, "sub": "On NextSlot, 40 bookings just fill the calendar, deposits paid."},
- {"id": "v07", "text": "Then you open your space to other independent stylists.", "voice": "af_heart", "speed": 1.0},
- {"id": "v08", "text": "Next Slot Studio invoices each one, and shows you the whole space.", "voice": "af_heart", "speed": 1.0, "sub": "NextSlot Studio invoices each one, and shows you the whole space."},
- {"id": "v09", "text": "Grow your business, not your admin. Next Slot.", "voice": "af_heart", "speed": 1.0, "sub": "Grow your business, not your admin. NextSlot."}
+ {
+  "id": "v01",
+  "text": "Two studios. Same skills. Same prices.",
+  "voice": "af_heart",
+  "speed": 1.0
+ },
+ {
+  "id": "v02",
+  "text": "One runs on chats and a diary.",
+  "voice": "af_heart",
+  "speed": 1.0
+ },
+ {
+  "id": "v03",
+  "text": "One runs on Next Slot.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub": "One runs on NextSlot."
+ },
+ {
+  "id": "v04",
+  "text": "At ten clients a month, both look fine.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub": "At 10 clients a month, both look fine."
+ },
+ {
+  "id": "v05",
+  "text": "At forty, the chats take over her nights.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub": "At 40, the chats take over her nights."
+ },
+ {
+  "id": "v06",
+  "text": "On Next Slot, forty bookings just fill the calendar, deposits paid.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub": "On NextSlot, 40 bookings just fill the calendar, deposits paid."
+ },
+ {
+  "id": "v07",
+  "text": "Then comes the real question: how do you grow from here?",
+  "voice": "af_heart",
+  "speed": 1.0
+ },
+ {
+  "id": "v08",
+  "text": "Anyone can give you a dashboard. But numbers mean nothing if you can't read them.",
+  "voice": "af_heart",
+  "speed": 1.0
+ },
+ {
+  "id": "v09",
+  "text": "Nexty reads them for you, and tells you exactly what to do next.",
+  "voice": "af_heart",
+  "speed": 1.0
+ },
+ {
+  "id": "v10",
+  "text": "Grow on answers, not guesses. Next Slot.",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "sub": "Grow on answers, not guesses. NextSlot."
+ }
 ]

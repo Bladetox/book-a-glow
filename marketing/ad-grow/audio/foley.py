@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.environ.get('LIB', os.path.abspath(os.path.jo
 from sfx import SR, t_, env_exp, bp, lp, hp, noise, norm, whoosh, thump, click, step, add
 
 ev = json.load(open(sys.argv[1]))['ev']; cam = json.load(open(sys.argv[2])); HAR = json.load(open(sys.argv[3]))
-DUR = float(os.environ.get("DUR", 35.0)); N = int(DUR * SR); out = np.zeros((N, 2))
+DUR = float(os.environ.get("DUR", 39.5)); N = int(DUR * SR); out = np.zeros((N, 2))
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def chord(t):
     b = max(0, min(len(HAR) - 1, int(t // 2))); return HAR[b]['notes']
@@ -98,6 +98,9 @@ for e in sorted(ev, key=lambda e: e['t']):
     elif ty == 'nope': add(out, wrong(.12), t, 1, .3)
     elif ty == 'slide': add(out, norm(bp(noise(.5), 300, 2500) * np.sin(np.pi * t_(.5) / .5)) * .06, t, 1, .4)
     elif ty == 'stamp': add(out, stampS(.22), t, 1, .3); add(out, blip(hz(note(t, 0, 3)), .1, .05), t + .03, 1, .3)
+    elif ty == 'blank': add(out, poppy(500, 900, .14, .06), t, 1, .3); add(out, blip(hz(note(t, 0, 1)) * .94, .14, .04), t + .12, 1, .3)
+    elif ty == 'nexty': add(out, bell(hz(note(t, 0, 2)), 1.2, .12), t, 1, .2); add(out, bell(hz(note(t, 2, 2)), 1.2, .09), t + .1, 1, .2)
+    elif ty == 'reorder': add(out, swish(.25, .07), t, 1, -.2); [add(out, click(1.1 + .1 * j, .1), t + .06 * j, 1, -.2) for j in range(3)]
     elif ty == 'drop': add(out, fall(.25, .1), t, 1)
     elif ty == 'titleLand': add(out, thump(.55, 75), t, 1); add(out, step(.18), t, 1); add(out, bell(hz(note(t, 0, 2)), 1.6, .14), t + .02, 1, 0); add(out, bell(hz(note(t, 2, 2)), 1.4, .09), t + .1, 1, 0)
 # a faint room tone under the whole film (ambience layer)

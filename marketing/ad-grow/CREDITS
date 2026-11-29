@@ -1,4 +1,4 @@
-NextSlot · "Two studios", a Tabletop App Flythrough film (vertical 1080×1920, 30 fps, 35 s)
+NextSlot · "Two studios", a Tabletop App Flythrough film (vertical 1080×1920, 30 fps, 39.5 s)
 
 Engine: the Tabletop App Flythrough style of the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar, MIT), as adapted for "11 pm"
   (marketing/ad-flythrough): src/world.js, cards.js, voxel.js, anim.js, camera.js, post.js, main.js, captions.js, tools/camspeed.mjs,
@@ -14,4 +14,4 @@ Music samples (CC0 1.0): VS Chamber Orchestra: Community Edition and the Versili
   Kick, room tone and all foley: synthesised in code.
 Brand: the NextSlot gear-clock icon (nextslot-icon.png) and wordmark belong to NextSlot.
 Everything on screen (phones, cards, the stylists, clients and chat bubbles in voxels, desk props) is drawn in code.
-Fictional: Glow Studio, the stylists, the clients and their names, every count shown. The chat screen is a generic chat list, not any real app.
+Fictional: Glow Studio, the stylists, the clients and their names, every count and dashboard figure shown. The chat screen is a generic chat list, not any real app.

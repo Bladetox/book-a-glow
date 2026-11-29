@@ -23,15 +23,20 @@ export const KEYS = [
   [15.3, 'tower', 1.3, .28, .6, 34, null, R],
   // 6 whip forward: the calendar fills
   [15.95, 'front', 1.55, .06, .95, 34],
-  [20.0, 'front', 1.5, .0, 1.02, 34, null, R],
-  // 7 stage 3: both halves
-  [21.0, 'final', 3.1, .1, 1.05, 34, V(.06, 0, 0)],
-  [23.9, 'final', 3.0, .08, 1.08, 34, V(.06, 0, 0), R],
-  // 8 push in: Studio invoices each stylist
-  [24.7, 'studio', 1.22, -.06, .95, 34],
-  [28.1, 'studio', 1.18, -.03, 1.0, 34, null, R],
-  // 9 pull back over the whole desk; the title card lands on the ruler; hold
-  [29.4, 'final', 3.35, .06, 1.12, 34],
+  [20.7, 'front', 1.5, .0, 1.02, 34, null, R],
+  // 7 stage 3: close on the guesses behind the ruler, then whip forward to the dashboard as it slides in
+  [21.2, 'guess', 1.4, .12, .9, 34],
+  [23.4, 'guess', 1.35, .06, .95, 34, null, R],
+  // 8 the dashboard: numbers, then a grey question
+  [24.4, 'dash', 1.22, -.06, .95, 34],
+  [29.0, 'dash', 1.16, -.03, 1.0, 34, null, R],
+  // 9 Nexty lands on it; hold to read and press; then pull up so the card and the reordered booking page are both in frame
+  [29.7, 'dash', 1.08, -.03, 1.02, 34],
+  [32.3, 'dash', 1.06, -.02, 1.02, 34, null, R],
+  [32.85, 'act', 2.05, .0, 1.0, 34],
+  [33.4, 'act', 2.0, .0, 1.02, 34, null, R],
+  // 10 pull back over the whole desk; the title card lands on the ruler; hold
+  [34.4, 'final', 3.35, .06, 1.12, 34],
   [DUR, 'final', 3.45, .04, 1.15, 34],
 ];
-export const SHAKES = [[14.9, .004, 8], [29.0, .003, 9]];
+export const SHAKES = [[14.9, .004, 8], [29.75, .002, 10], [33.85, .003, 9]];

@@ -1,10 +1,10 @@
-"""Lay the voice-over lines on the film's 35 s clock and write src/vo.js (start/end of each line and its subtitle).
+"""Lay the voice-over lines on the film's 39.5 s clock and write src/vo.js (start/end of each line and its subtitle).
 Starts are set by the beat sheet in TREATMENT.md: each line lands on the action it names. Subtitle hold = max(1.8 s, speech + 0.6 s), asserted."""
 import json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L = json.load(open(os.path.join(ROOT, 'vo/lines.json'))); D = json.load(open(os.path.join(ROOT, 'vo/dur.json')))
-START = {'v01': .5, 'v02': 4.1, 'v03': 6.7, 'v04': 8.8, 'v05': 12.2, 'v06': 15.6, 'v07': 20.6, 'v08': 24.4, 'v09': 29.0}
-DUR = 35.0
+START = {'v01': .5, 'v02': 4.1, 'v03': 6.7, 'v04': 8.8, 'v05': 12.2, 'v06': 15.6, 'v07': 20.6, 'v08': 24.4, 'v09': 29.4, 'v10': 33.85}
+DUR = 39.5
 out = [{'id': l['id'], 't0': START[l['id']], 't1': round(START[l['id']] + D[l['id']], 3), 'en': l.get('sub', l['text'])} for l in L]
 for i, o in enumerate(out):
     nxt = out[i + 1]['t0'] - .12 if i + 1 < len(out) else DUR
