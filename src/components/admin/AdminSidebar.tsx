@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronRight, ChevronsLeft, ChevronsRight, Heart, CalendarDays, MessageSquare, ClipboardList, Cake, TrendingUp } from "lucide-react";
+import { ChevronRight, ChevronsLeft, ChevronsRight, Heart, CalendarDays, MessageSquare, ClipboardList, Cake, TrendingUp, BarChart3 } from "lucide-react";
 import {
   DashboardIcon,
   BookingsIcon,
@@ -24,6 +24,7 @@ import { useSupabaseBookings } from "@/hooks/useSupabaseBookings";
 
 const iconMap: Record<string, React.ElementType> = {
   "Dashboard":          DashboardIcon,
+  "Analytics":          BarChart3,
   "Calendar":           CalendarDays,
   "Bookings":           BookingsIcon,
   "Services":           ServicesIcon,
@@ -55,6 +56,7 @@ const groupIconMap: Record<string, React.ElementType> = {
 
 const NAV: NavItem[] = [
   { kind: "direct", label: "Dashboard", view: "Dashboard" },
+  { kind: "direct", label: "Analytics", view: "Analytics" },
   { kind: "direct", label: "Calendar", view: "Calendar" },
   { kind: "direct", label: "Recommendations", view: "Recommendations" },
   ...ADMIN_NAV_GROUPS.filter((group) => group.sidebarChildren.length > 0).map((group) => ({

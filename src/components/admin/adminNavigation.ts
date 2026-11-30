@@ -8,7 +8,7 @@ export const ADMIN_NAV_GROUPS = [
     label: "Dashboard",
     iconKey: "dashboard",
     targetView: "Dashboard",
-    views: ["Dashboard", "Recommendations"],
+    views: ["Dashboard", "Analytics", "Recommendations"],
     sidebarChildren: [],
   },
   {

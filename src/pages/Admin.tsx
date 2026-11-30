@@ -36,6 +36,7 @@ const AdminHelp             = lazy(() => import("@/components/admin/AdminHelp"))
 const AdminRecommendations  = lazy(() => import("@/components/admin/AdminRecommendations"));
 const AdminConsultations    = lazy(() => import("@/components/admin/AdminConsultations"));
 const AdminSpecialOccasions = lazy(() => import("@/components/admin/AdminSpecialOccasions"));
+const AdminAnalytics        = lazy(() => import("@/components/admin/AdminAnalytics"));
 
 class AdminErrorBoundary extends Component<
   { children: ReactNode },
@@ -72,6 +73,8 @@ class AdminErrorBoundary extends Component<
 
 const CORE_VIEWS = [
   "Dashboard",
+  // Always listed: Professional sees the charts, other plans a locked preview.
+  "Analytics",
   "Calendar",
   "Bookings",
   "Services",
@@ -84,6 +87,7 @@ const CORE_VIEWS = [
 
 const ALL_VIEWS = [
   "Dashboard",
+  "Analytics",
   "Calendar",
   "Recommendations",
   "Bookings",
@@ -176,6 +180,8 @@ const AdminShell = ({ tenant, subscription }: AdminShellProps) => {
   });
 
   const [activeView, setActiveView] = useState<ViewName>("Dashboard");
+  // Analytics section to scroll to, e.g. from a Nexty tip ("Analytics#visits").
+  const [analyticsFocus, setAnalyticsFocus] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
 
@@ -184,6 +190,7 @@ const AdminShell = ({ tenant, subscription }: AdminShellProps) => {
     const viewParam = params.get("view");
     if (viewParam && (ALL_VIEWS as readonly string[]).includes(viewParam)) {
       setActiveView(viewParam as ViewName);
+      setAnalyticsFocus(viewParam === "Analytics" ? params.get("section") : null);
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, [location.search]);
@@ -197,8 +204,11 @@ const AdminShell = ({ tenant, subscription }: AdminShellProps) => {
   const { data: bookings } = useSupabaseBookings();
   const pendingCount = bookings?.filter((b) => b.status === "pending").length ?? 0;
 
-  const handleNavigate = (view: string) => {
-    if ((ALL_VIEWS as readonly string[]).includes(view)) setActiveView(view as ViewName);
+  const handleNavigate = (target: string) => {
+    const [view, section] = target.split("#");
+    if (!(ALL_VIEWS as readonly string[]).includes(view)) return;
+    setAnalyticsFocus(view === "Analytics" ? section ?? null : null);
+    setActiveView(view as ViewName);
   };
 
   // Hard lockout — admin explicitly cancelled/disabled this tenant.
@@ -278,6 +288,7 @@ const AdminShell = ({ tenant, subscription }: AdminShellProps) => {
               }
             >
               {activeView === "Dashboard"         && <AdminDashboard onNavigate={handleNavigate} />}
+              {activeView === "Analytics"          && <AdminAnalytics enabled={flags.analytics_tab} onNavigate={handleNavigate} focusSection={analyticsFocus} />}
               {activeView === "Calendar"           && <AdminCalendar />}
               {activeView === "Recommendations"   && flags.ai_insights       && <AdminRecommendations onNavigate={handleNavigate} />}
               {activeView === "Bookings"           && <AdminBookings />}

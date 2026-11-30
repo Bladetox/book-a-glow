@@ -54,6 +54,9 @@ const kpi = (value: number | null, previous: number | null, spark: number[], uni
   spark,
 });
 
+/** Fewest eligible first-time clients before a rebooking rate is shown. */
+export const MIN_REBOOK_SAMPLE = 3;
+
 export const FUNNEL_STEPS = [
   { key: "visit", label: "Opened link" },
   { key: "service_selected", label: "Chose service" },
@@ -109,7 +112,9 @@ export function buildAnalyticsModel(inputs: AnalyticsInputs, window: PeriodWindo
     perHour: kpi(earningsPerHour(cur), earningsPerHour(prev), []),
     fill: kpi(fillRate(all, inputs.availability, current), fillRate(all, inputs.availability, previous),
       fillCur.map((r) => r.value ?? 0), "pts"),
-    rebook: kpi(rebookCur.rate, rebookPrev.rate, [], "pts"),
+    // Too few first-timers make the rate meaningless; the chart shows the same threshold.
+    rebook: kpi(rebookCur.eligible >= MIN_REBOOK_SAMPLE ? rebookCur.rate : null,
+      rebookPrev.eligible >= MIN_REBOOK_SAMPLE ? rebookPrev.rate : null, [], "pts"),
     conversion: kpi(conversion(visitsCur), conversion(visitsPrev),
       visitsCur ? visitsCur.daily.map((d) => d.visits) : [], "pts"),
   };
