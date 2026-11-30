@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useNextyInsights.ts": {
-    "mtime": 1795520996.5347235,
-    "seen": 1796058353.6095986,
-    "ast_hash": "fa428647f3fca358df6b81be8a9630fe",
+    "mtime": 1796059483.2519534,
+    "seen": 1796059619.3599563,
+    "ast_hash": "05d6c481c5ac19f5fd5fe62549b1f09e",
     "semantic_hash": ""
   },
   "src/hooks/usePageSEO.ts": {
@@ -1254,9 +1254,9 @@
     "semantic_hash": ""
   },
   "src/pages/Admin.tsx": {
-    "mtime": 1796059326.2362356,
-    "seen": 1796059341.3545992,
-    "ast_hash": "619279a1ecb189c632118de14808d38b",
+    "mtime": 1796059527.0599294,
+    "seen": 1796059619.36112,
+    "ast_hash": "ebe36dda4da8ff0daf1d6a3f5bc8681b",
     "semantic_hash": ""
   },
   "src/pages/BillingSuccess.tsx": {
@@ -3978,15 +3978,15 @@
     "semantic_hash": ""
   },
   "docs/ANALYTICS_TAB_BUILD_SCOPE.md": {
-    "mtime": 1796057644.0453613,
-    "seen": 1796058353.6100624,
-    "ast_hash": "3fbc95583d66c80791329e2b3a45dadf",
+    "mtime": 1796059592.620373,
+    "seen": 1796059619.3673031,
+    "ast_hash": "f0ee49ae17626038b504ccc8b1aa67f9",
     "semantic_hash": ""
   },
   "src/hooks/useAnalyticsData.ts": {
-    "mtime": 1796058735.3606517,
-    "seen": 1796058775.2605717,
-    "ast_hash": "2db7e1234e66e3e39fa326b33d9c4c8b",
+    "mtime": 1796059527.0594938,
+    "seen": 1796059619.3598595,
+    "ast_hash": "88b3583ab342789793ec1559842e346d",
     "semantic_hash": ""
   },
   "src/lib/analytics/availability.test.ts": {
@@ -4043,16 +4043,10 @@
     "ast_hash": "21ef39a63d8a7bc6f71c591d9e76ebbe",
     "semantic_hash": ""
   },
-  "src/__preview__/analyticsPreview.tsx": {
-    "mtime": 1796059171.235636,
-    "seen": 1796059341.3504076,
-    "ast_hash": "e56f434b771cb934425e04990423b638",
-    "semantic_hash": ""
-  },
   "src/components/admin/AdminAnalytics.tsx": {
-    "mtime": 1796059129.8655536,
-    "seen": 1796059341.3506372,
-    "ast_hash": "0100dd23bf32c5d64381dfba5876c605",
+    "mtime": 1796059527.0597374,
+    "seen": 1796059619.3569114,
+    "ast_hash": "93659d10a507b372cdabb81399cf234f",
     "semantic_hash": ""
   },
   "src/components/admin/analytics/ChartKit.tsx": {
@@ -4092,9 +4086,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/analytics/sectionIds.ts": {
-    "mtime": 1796059129.8648424,
-    "seen": 1796059341.3514469,
-    "ast_hash": "8409af43f4a1860fb88a165a07e6856e",
+    "mtime": 1796059389.4806223,
+    "seen": 1796059619.3579378,
+    "ast_hash": "9d7bbbda503d19e1c7b2fca611a8c848",
     "semantic_hash": ""
   },
   "src/components/admin/analytics/viz.ts": {
@@ -4103,10 +4097,28 @@
     "ast_hash": "ba8f8845b1c21f585119dc9cee954fcb",
     "semantic_hash": ""
   },
-  "preview-analytics.html": {
-    "mtime": 1796059171.234361,
-    "seen": 1796059341.3606243,
-    "ast_hash": "27b93ace69a3f2a063bad0dd7ca69160",
+  "src/components/admin/analytics/NextyCard.tsx": {
+    "mtime": 1796059514.4046168,
+    "seen": 1796059619.3578758,
+    "ast_hash": "011e20ab6d38c88c52b239459cd8193a",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/insights.test.ts": {
+    "mtime": 1796059413.2566214,
+    "seen": 1796059619.360464,
+    "ast_hash": "ca2fb92c15ffeb74101190766230ace9",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/insights.ts": {
+    "mtime": 1796059568.4317899,
+    "seen": 1796059619.3604655,
+    "ast_hash": "1de6e9c3f6941091e411801f0ecde867",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/sections.ts": {
+    "mtime": 1796059389.480539,
+    "seen": 1796059619.3605726,
+    "ast_hash": "0b40a164f3cce3f82e9de52bcae8121a",
     "semantic_hash": ""
   },
   "package-lock.json": {

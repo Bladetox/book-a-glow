@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { useTenant } from "@/contexts/TenantContext";
+import { supabase } from "@/integrations/supabase/client";
 import {
   fetchAnalyticsAvailability, fetchAnalyticsBookings, fetchAnalyticsFuel, fetchAnalyticsPayments,
   fetchBookingPageStats, fetchBookingPageTeaser, fetchServiceNames,
@@ -95,5 +96,25 @@ export function useBookingPageTeaser(enabled: boolean) {
     enabled: enabled && !!tenantId,
     staleTime: STALE,
     retry: false,
+  });
+}
+
+/** Nexty tips the admin dismissed or acted on recently (same rule as Recommendations). */
+export function useNextySuppressedIds(enabled: boolean) {
+  const { tenantId } = useTenant();
+  return useQuery({
+    queryKey: ["nexty-suppressed", tenantId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("nexty_insight_actions")
+        .select("insight_id, expires_at")
+        .eq("tenant_id", tenantId!);
+      const now = Date.now();
+      return new Set((data ?? [])
+        .filter((r) => !r.expires_at || new Date(r.expires_at).getTime() > now)
+        .map((r) => r.insight_id));
+    },
+    enabled: enabled && !!tenantId,
+    staleTime: STALE,
   });
 }

@@ -3,10 +3,12 @@
  * the period before it. Lower plans see a locked preview.
  * Scope: docs/ANALYTICS_TAB_BUILD_SCOPE.md
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { useTenant } from "@/contexts/TenantContext";
-import { useAnalyticsData } from "@/hooks/useAnalyticsData";
+import { useAnalyticsData, useNextySuppressedIds } from "@/hooks/useAnalyticsData";
+import { buildAnalyticsInsights, insightForSection } from "@/lib/analytics/insights";
+import { NextySectionCard } from "@/components/admin/analytics/NextyCard";
 import { PERIOD_OPTIONS, type AnalyticsPeriod } from "@/lib/analytics/period";
 import { AnalyticsLockedPreview } from "@/components/admin/analytics/LockedPreview";
 import {
@@ -36,14 +38,28 @@ export interface AdminAnalyticsProps {
   onNavigate?: (view: string) => void;
   /** Section to scroll to when opened from a Nexty tip or a link. */
   focusSection?: string | null;
-  /** Nexty card for a section (step 4). */
-  renderNexty?: (section: SectionId) => ReactNode;
+  /** Show a Nexty tip at the top of each section (Nexty is a Professional feature). */
+  nextyEnabled?: boolean;
 }
 
-const AnalyticsView = ({ onNavigate, focusSection, renderNexty }: Omit<AdminAnalyticsProps, "enabled">) => {
+const AnalyticsView = ({ onNavigate, focusSection, nextyEnabled = false }: Omit<AdminAnalyticsProps, "enabled">) => {
   const { tenantId, tenant } = useTenant();
   const [period, setPeriod] = useState<AnalyticsPeriod>(readPeriod);
   const { model, loading, error } = useAnalyticsData(period);
+  const { data: suppressed } = useNextySuppressedIds(nextyEnabled);
+  const periodLabel = PERIOD_OPTIONS.find((o) => o.value === period)?.label ?? "";
+
+  // Same model as the charts, so every number in a tip matches the chart below it.
+  const tips = useMemo(() => {
+    if (!nextyEnabled || !model) return [];
+    return buildAnalyticsInsights(model, { periodLabel: `the last ${periodLabel}`, isMobile: !!model.travel })
+      .filter((t) => !suppressed?.has(t.id));
+  }, [nextyEnabled, model, periodLabel, suppressed]);
+
+  const renderNexty = (section: SectionId) => {
+    const tip = insightForSection(tips, section);
+    return tip ? <NextySectionCard insight={tip} onNavigate={onNavigate} /> : null;
+  };
   const baseUrl = tenant?.custom_domain ? `https://${tenant.custom_domain}` : `https://${tenantId}.nextslot.co.za`;
 
   useEffect(() => {
@@ -109,13 +125,13 @@ const AnalyticsView = ({ onNavigate, focusSection, renderNexty }: Omit<AdminAnal
       ) : (
         <>
           <KpiRow model={model} />
-          <MoneySection model={model} nexty={renderNexty?.("money")} />
-          <TimeSection model={model} nexty={renderNexty?.("time")} onNavigate={onNavigate} />
-          <ClientsSection model={model} nexty={renderNexty?.("clients")} onNavigate={onNavigate} />
-          <LostSection model={model} nexty={renderNexty?.("lost")} />
-          <ServicesSection model={model} nexty={renderNexty?.("services")} />
-          <VisitsSection model={model} baseUrl={baseUrl} nexty={renderNexty?.("visits")} />
-          <TravelSection model={model} nexty={renderNexty?.("travel")} />
+          <MoneySection model={model} nexty={renderNexty("money")} />
+          <TimeSection model={model} nexty={renderNexty("time")} onNavigate={onNavigate} />
+          <ClientsSection model={model} nexty={renderNexty("clients")} onNavigate={onNavigate} />
+          <LostSection model={model} nexty={renderNexty("lost")} />
+          <ServicesSection model={model} nexty={renderNexty("services")} />
+          <VisitsSection model={model} baseUrl={baseUrl} nexty={renderNexty("visits")} />
+          <TravelSection model={model} nexty={renderNexty("travel")} />
         </>
       )}
     </div>

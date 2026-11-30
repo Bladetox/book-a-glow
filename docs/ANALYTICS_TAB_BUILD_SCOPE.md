@@ -1,6 +1,6 @@
 # Analytics tab — Build Scope
 
-Status: scope agreed 2026-11-30, not yet built.
+Status: scope agreed and built 2026-11-30 (steps 1–4). Section 11 lists what changed during the build.
 Owner decisions: Professional plan feature, locked preview for lower plans,
 switched per tenant in Super Admin (no automatic plan→feature linking),
 visit tracking runs for every tenant, chart-first design, Nexty reads the
@@ -41,7 +41,7 @@ Design rules for every chart:
 
 - Admin views live in `src/pages/Admin.tsx` (`ALL_VIEWS`, `CORE_VIEWS`, lazy components).
 - Feature flags: `src/lib/featureFlags/registry.ts` (labels only; `plan` is display metadata)
-  resolved by `src/hooks/useFeatureFlags.ts`: lifetime-free → all on; trial → missing flags on;
+  resolved by `src/hooks/useFeatureFlags.ts`: lifetime-free → all on; trial → same as active in practice (see §11);
   arrears → only `ARREARS_ALLOWED`; active → global default then tenant override.
   Super Admin lists registry entries automatically (`FeatureFlagParts.tsx`).
 - Dashboard metric definitions (`src/hooks/useSupabaseDashboard.ts`, `metricDefinitions.ts`):
@@ -69,7 +69,7 @@ weekly (90d), monthly (12m). All dates in South African time (Africa/Johannesbur
 
 | ID | Section | Chart | Form | Data |
 |---|---|---|---|---|
-| **K1** | Headline row | Revenue, Completed bookings, Earnings per hour, Fill rate, Rebooking rate, Visit→booking conversion | 6 stat tiles: value, % change vs previous period, sparkline | bookings, availability, events |
+| **K1** | Headline row | Money collected, Completed bookings, Earnings per hour, Fill rate, Rebooking rate, Visit→booking conversion | 6 stat tiles: value, % change vs previous period, sparkline | bookings, availability, events |
 | **M1** | Money | "Is revenue growing?" booked value per bucket | Line: this period accent, previous period grey | bookings |
 | **M2** | Money | "How much have you actually collected?" collected vs still owed | Meter + two figures | payments, bookings |
 | **M3** | Money | "Where does the money come from?" services vs call-out fees | Thin segmented bar with figures | bookings (`call_out_fee`) |
@@ -123,7 +123,7 @@ Minimum data before a chart shows numbers: 5 bookings (money/services), 10 first
   plus two real numbers from the teaser RPC: "**N** people opened your booking link in the last
   30 days" and "**B** of them booked". Button "Upgrade to Professional" opens Settings → billing.
 - No real tenant analytics beyond those two numbers are fetched while locked.
-- Trial accounts get the full tab (trial turns missing flags on), which acts as the sales pitch.
+- Lifetime-free businesses get the full tab automatically. Trial accounts follow the platform default for `analytics_tab` (off unless switched on in Super Admin).
 
 ## 5. Nexty
 
@@ -131,14 +131,15 @@ Minimum data before a chart shows numbers: 5 bookings (money/services), 10 first
 |---|---|
 | **N1** | Each Analytics section shows one "Nexty says" card above its charts: the highest-priority insight for that section, with its action button. Only when `ai_insights` is on. |
 | **N2** | New insight rules in `useNextyInsights`, each with a minimum sample and an `actionView` (Analytics section or the screen where the fix happens): |
-| | • Biggest booking-link drop-off step (≥ 30% drop, ≥ 20 visits): Schedule → open more times or shorten notice; Details → trim required questions; Services → simplify the menu. |
-| | • Source with visits but low conversion, and the best-converting source. |
-| | • First-timers past the 6-week window who haven't rebooked (count + Client Management action). |
+| | • Biggest booking-link drop-off step (≥ 30% drop, ≥ 20 visits) with advice for that step. |
+| | • Most visits have no known source (≥ 60% direct) → use tracked links. |
+| | • Best-converting source (≥ 1.5× the overall rate, ≥ 10 visits). |
+| | • First-timers who didn't rebook within 6 weeks (≥ 8 eligible, rate < 50%). |
 | | • Fill rate down ≥ 10 points vs previous period. |
-| | • Late cancellations ≥ 25% of cancellations → review deposit/cancellation policy. |
-| | • Most bookings made < 48h ahead → keep short-notice slots open, post "tomorrow" availability. |
-| | • Service often picked but rarely booked → check price, duration or description. |
-| | • Lowest earnings-per-hour weekday/time block vs the tenant's average. |
+| | • Open hours that rarely get booked (block with ≥ 10 open hours under 15% full while overall fill ≥ 30%). |
+| | • Bookings made at short notice (≥ 40% under a day ahead, ≥ 15 bookings). |
+| | • Late cancellations ≥ 25% of cancellations (≥ 5 cancellations) → review terms and reminders. |
+| | • Service often picked but rarely booked (≥ 8 picks, < 25% and under half the average). |
 | **N3** | Nexty and the charts use the same metric functions (`src/lib/analytics/`), so the numbers always match. |
 | **N4** | Insights can open Analytics at a section (`?view=Analytics&section=<id>`). |
 
@@ -178,12 +179,12 @@ Privacy: add one line to `src/pages/Privacy.tsx` about anonymous booking-page us
 
 ### 6.2 Reading analytics
 
-- `tenant_feature_enabled(p_tenant_id text, p_key text) returns boolean`: SQL version of
+- `analytics_tab_enabled(p_tenant_id text) returns boolean`: SQL version of
   `useFeatureFlags` resolution (lifetime-free, trial, arrears, active + overrides). Keep both in step;
   comment each with a pointer to the other.
 - `get_booking_page_stats(p_tenant_id text, p_start date, p_end date) returns jsonb`,
   SECURITY DEFINER: raises unless `is_tenant_admin(auth.uid(), p_tenant_id)` **and**
-  `tenant_feature_enabled(p_tenant_id, 'analytics_tab')`. Returns visits per day, funnel
+  `analytics_tab_enabled(p_tenant_id)`. Returns visits per day, funnel
   counts (distinct visits reaching each event), per-source visits/bookings, per-service picked/booked.
 - `get_booking_page_teaser(p_tenant_id text) returns jsonb`: admin check only; last-30-day
   unique visits and `booking_submitted` count. Used by the locked preview.
@@ -202,7 +203,7 @@ wired `ui`+`backend`. Not default-on, not in `ARREARS_ALLOWED`. Switched per ten
 
 Each phase ships on its own and is verified before the next.
 
-1. **Tracking foundation** — migration (table, RPCs, `tenant_feature_enabled`, retention job),
+1. **Tracking foundation** — migration (table, RPCs, `analytics_tab_enabled`, retention job),
    registry flag, `bookingPageTracking.ts` + calls in the booking flow, privacy line.
    Ship first so visit data starts building up.
 2. **Shared metrics** — extract availability resolution and fill-rate maths from
@@ -228,8 +229,8 @@ Tracking
 
 Gating
 - [ ] Flag off: locked preview with sample charts and the two teaser numbers; `get_booking_page_stats` raises.
-- [ ] Flag on: full tab. Trial: full tab. Arrears: locked preview.
-- [ ] `tenant_feature_enabled` matches `useFeatureFlags` for lifetime-free, trial, arrears, active+override cases.
+- [ ] Flag on or lifetime-free: full tab. Arrears: locked preview. Trial: follows the platform default.
+- [ ] `analytics_tab_enabled` matches `useFeatureFlags` for lifetime-free, trial, arrears, active+override cases.
 
 Metrics and charts
 - [ ] Revenue, fill rate and cancellation rate for "this month" match the Dashboard to the cent / percentage point.
@@ -259,6 +260,16 @@ the applied version, check migration versions are in sync, regenerate
 
 ## 10. Assumptions to confirm during build
 
-- A1. Revenue headline is booked value (matches Dashboard); collected money is shown separately (M2).
+- A1. Headline money figure is money collected (the Dashboard's "revenue" is collections); booked value is shown in M2 and average booking value.
 - A2. Rebooking window is 6 weeks for every tenant in v1 (suits waxing; may need a per-tenant setting for other trades).
 - A3. "Upgrade to Professional" goes to the existing billing screen in Settings.
+
+## 11. Build notes (2026-11-30)
+
+- Headline money is collections, to match the Dashboard (A1).
+- The flag check is a dedicated `analytics_tab_enabled` function rather than a generic one, so it cannot drift for flags with different defaults.
+- `useFeatureFlags` overwrites trial defaults with the platform defaults, so trial accounts get what the platform default says; the SQL mirror follows that behaviour.
+- "Lowest earnings-per-hour block" became "open hours that rarely get booked": earnings per service per hour already has a Nexty tip (`rpm_gap`).
+- Recommendations shows the analytics tips for the last 90 days; the Analytics tab's "Nexty says" cards use the selected period, so their numbers match the charts on screen.
+- Tips use the existing Nexty types (growth, retention, capacity) so they appear under the Recommendations filters.
+

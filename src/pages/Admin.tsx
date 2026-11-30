@@ -288,7 +288,7 @@ const AdminShell = ({ tenant, subscription }: AdminShellProps) => {
               }
             >
               {activeView === "Dashboard"         && <AdminDashboard onNavigate={handleNavigate} />}
-              {activeView === "Analytics"          && <AdminAnalytics enabled={flags.analytics_tab} onNavigate={handleNavigate} focusSection={analyticsFocus} />}
+              {activeView === "Analytics"          && <AdminAnalytics enabled={flags.analytics_tab} nextyEnabled={flags.ai_insights} onNavigate={handleNavigate} focusSection={analyticsFocus} />}
               {activeView === "Calendar"           && <AdminCalendar />}
               {activeView === "Recommendations"   && flags.ai_insights       && <AdminRecommendations onNavigate={handleNavigate} />}
               {activeView === "Bookings"           && <AdminBookings />}

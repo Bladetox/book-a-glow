@@ -2,6 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 import { buildTenantProfile, listNames, saSeasonalEvents, type ProfileBooking } from "@/lib/nextyTenantProfile";
+import { format } from "date-fns";
+import { fetchAnalyticsInputs } from "@/lib/analytics/fetch";
+import { buildAnalyticsModel } from "@/lib/analytics/model";
+import { periodWindow } from "@/lib/analytics/period";
+import { buildAnalyticsInsights } from "@/lib/analytics/insights";
 
 export type InsightPriority = "critical" | "important" | "info";
 
@@ -985,6 +990,23 @@ export function useNextyInsights() {
             });
           }
         }
+      }
+
+      // -- 21. Analytics tips (Analytics tab, Professional) ----------------------
+      // Built from the same model as the Analytics charts over the last 90 days,
+      // so the numbers match the tab when "90 days" is selected. Only when the
+      // business has Analytics: the booking-link stats call is refused otherwise.
+      try {
+        const todayKey = format(today, "yyyy-MM-dd");
+        const window90 = periodWindow("90d", todayKey);
+        const inputs = await fetchAnalyticsInputs(tenantId, window90, { includeVisits: true });
+        if (inputs.visits) {
+          const model = buildAnalyticsModel(inputs, window90, todayKey);
+          buildAnalyticsInsights(model, { periodLabel: "the last 90 days", isMobile })
+            .forEach(({ section: _section, ...insight }) => push(insight));
+        }
+      } catch {
+        // Analytics tips are optional; the rest of Nexty still shows.
       }
 
       // Sort: critical -> important -> info
