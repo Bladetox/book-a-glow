@@ -1104,9 +1104,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useSupabaseDashboard.ts": {
-    "mtime": 1795520996.5347235,
-    "seen": 1796058353.6096148,
-    "ast_hash": "96442ca75a04269b5206a975def527b6",
+    "mtime": 1796058506.910003,
+    "seen": 1796058775.260913,
+    "ast_hash": "4ec39422ff16de6d1ca7808a5a1c56dd",
     "semantic_hash": ""
   },
   "src/hooks/useSupabaseServices.ts": {
@@ -3981,6 +3981,66 @@
     "mtime": 1796057644.0453613,
     "seen": 1796058353.6100624,
     "ast_hash": "3fbc95583d66c80791329e2b3a45dadf",
+    "semantic_hash": ""
+  },
+  "src/hooks/useAnalyticsData.ts": {
+    "mtime": 1796058735.3606517,
+    "seen": 1796058775.2605717,
+    "ast_hash": "2db7e1234e66e3e39fa326b33d9c4c8b",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/availability.test.ts": {
+    "mtime": 1796058486.252663,
+    "seen": 1796058775.2611191,
+    "ast_hash": "62ed6dd86c9c9429ac20039943c9dc2d",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/availability.ts": {
+    "mtime": 1796058496.0046625,
+    "seen": 1796058775.2611206,
+    "ast_hash": "d2f0be22bd700044586d2aae3ccc1339",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/fetch.ts": {
+    "mtime": 1796058724.5606523,
+    "seen": 1796058775.2611222,
+    "ast_hash": "15715a8cd28d7d99ca35c2ccea141da5",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/metrics.test.ts": {
+    "mtime": 1796058660.9384491,
+    "seen": 1796058775.2611237,
+    "ast_hash": "8a54b2f6d684c74ab8723b673f74be6c",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/metrics.ts": {
+    "mtime": 1796058660.93824,
+    "seen": 1796058775.2611256,
+    "ast_hash": "4adda6131780aef92b873ddfd621c54a",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/model.test.ts": {
+    "mtime": 1796058701.9703865,
+    "seen": 1796058775.2611268,
+    "ast_hash": "e2f1017a845776cd7201abb5a1d202c9",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/model.ts": {
+    "mtime": 1796058701.966401,
+    "seen": 1796058775.261128,
+    "ast_hash": "d3702256b7f4e103288a47c1c2e7ae3d",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/period.test.ts": {
+    "mtime": 1796058462.144664,
+    "seen": 1796058775.2611294,
+    "ast_hash": "cfa8e8d2bd7e3294ecbff80958a1c1bd",
+    "semantic_hash": ""
+  },
+  "src/lib/analytics/period.ts": {
+    "mtime": 1796058472.4966636,
+    "seen": 1796058775.2611306,
+    "ast_hash": "21ef39a63d8a7bc6f71c591d9e76ebbe",
     "semantic_hash": ""
   },
   "package-lock.json": {

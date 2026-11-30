@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
 import { useEffect, useMemo } from "react";
 import { buildClientIdentityKeys } from "@/lib/clientIdentity";
+import { availableMinutesByDate, spanMinutes } from "@/lib/analytics/availability";
 import {
   format, startOfMonth, endOfMonth, subMonths, subDays,
   eachDayOfInterval, parseISO, getDay,
@@ -609,43 +610,15 @@ export function useDashboardData() {
   const fillRate: number | null = useMemo(() => {
     if (staffLoading) return null;
     if (!availabilityRows.length) return null;
-    const toMinutes = (value: string | null | undefined): number | null => {
-      if (!value) return null;
-      const [hours, mins] = value.split(":").map(Number);
-      if (!Number.isFinite(hours) || !Number.isFinite(mins)) return null;
-      return hours * 60 + mins;
-    };
-    type StaffCapacity = { recurring: Map<number, number>; overrides: Map<string, number> };
-    const index = new Map<string, StaffCapacity>();
-    availabilityRows.forEach((row) => {
-      if (!index.has(row.staff_id)) index.set(row.staff_id, { recurring: new Map(), overrides: new Map() });
-      const staff = index.get(row.staff_id)!;
-      const enabled = row.day_enabled === true && row.is_available === true;
-      const start = toMinutes(row.slot_start_time);
-      const end = toMinutes(row.slot_end_time);
-      const duration = start === null || end === null ? 0 : Math.max(0, end >= start ? end - start : 1440 - start + end);
-      if (row.specific_date) {
-        if (!staff.overrides.has(row.specific_date)) staff.overrides.set(row.specific_date, 0);
-        if (enabled) staff.overrides.set(row.specific_date, staff.overrides.get(row.specific_date)! + duration);
-      } else if (enabled) {
-        staff.recurring.set(row.day_of_week, (staff.recurring.get(row.day_of_week) ?? 0) + duration);
-      }
-    });
+    // Shared with the Analytics tab so both screens report the same fill rate.
     let availableMinutes = 0;
-    eachDayOfInterval({ start: parseISO(monthStart), end: parseISO(monthEnd) }).forEach(day => {
-      const date = format(day, "yyyy-MM-dd"), dow = getDay(day);
-      index.forEach(staff => {
-        availableMinutes += staff.overrides.has(date)
-          ? staff.overrides.get(date)!
-          : (staff.recurring.get(dow) ?? 0);
-      });
-    });
+    availableMinutesByDate(availabilityRows, { start: monthStart, end: monthEnd })
+      .forEach((minutes) => { availableMinutes += minutes; });
     if (availableMinutes <= 0) return null;
-    const bookedMinutes = booked.reduce((sum: number, b) => {
-      const start = toMinutes(b.start_time), end = toMinutes(b.end_time);
-      if (start === null || end === null) return sum;
-      return sum + Math.max(0, end >= start ? end - start : 1440 - start + end);
-    }, 0);
+    const bookedMinutes = booked.reduce(
+      (sum: number, b) => sum + spanMinutes(b.start_time, b.end_time),
+      0,
+    );
     return bookedMinutes / availableMinutes;
   }, [availabilityRows, booked, monthStart, monthEnd, staffLoading]);
 
