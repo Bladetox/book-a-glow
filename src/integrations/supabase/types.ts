@@ -2909,6 +2909,10 @@ export type Database = {
           required_slots: number
         }[]
       }
+      claim_payshap_payment: {
+        Args: { p_booking_id: string; p_intent: string; p_tenant_id: string }
+        Returns: undefined
+      }
       create_booking: {
         Args: {
           p_booking_date: string
@@ -3317,6 +3321,20 @@ export type Database = {
           quietest_day: string
           quietest_day_booking_count: number
           total_analysed: number
+        }[]
+      }
+      get_public_booking_summary: {
+        Args: { p_booking_id: string }
+        Returns: {
+          booking_date: string
+          deposit_amount: number
+          deposit_paid: boolean
+          full_payment_received: boolean
+          id: string
+          service_ids: string
+          start_time: string
+          tenant_id: string
+          total_amount: number
         }[]
       }
       get_quiet_day_analysis: {

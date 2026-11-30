@@ -1,17 +1,17 @@
-# Graph Report - book-a-glow  (2026-11-16)
+# Graph Report - book-a-glow  (2026-11-30)
 
 ## Corpus Check
-- 615 files · ~422,474 words
+- 620 files · ~423,751 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: .css 7, (none) 2, .example 1)
 
 ## Summary
-- 3302 nodes · 6622 edges · 326 communities (150 shown, 176 thin omitted)
+- 3313 nodes · 6641 edges · 336 communities (155 shown, 181 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 45 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cbe2e11d`
+- Built from commit: `daddccba`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,19 +21,19 @@
 - YocoKeysCard.tsx
 - Risks and claims to avoid: marketing online consultations on NextSlot (South Africa)
 - ref_https
-- videoConsultation.ts
+- Book.tsx
 - feature-flags/SAFeatureFlags.tsx
 - useTenant
 - dependencies
 - devDependencies
 - App.tsx
-- SAGrowth.tsx
+- AdminCalendar.tsx
 - public.tenants
-- TenantContext.tsx
+- ScheduleStep.tsx
 - useNextyInsights.ts
 - Admin.tsx
-- ScheduleStep.tsx
-- usePayshapPayments.ts
+- usePublicTenant
+- PaymentSuccess.tsx
 - AdminDashboard.tsx
 - package.json
 - DashboardViews.tsx
@@ -61,13 +61,13 @@
 - AdminRecommendations.tsx
 - send-billing-receipt/index.ts
 - AdminBilling.tsx
-- StockScanModal.tsx
+- tesseract.js
 - send-booking-email/index.ts
 - components.json
 - AdminStock.tsx
-- @tanstack/react-query
-- theme-utils.ts
-- types.ts
+- loyaltyHelpers.ts
+- toast.tsx
+- SAUsers.tsx
 - vitest
 - AdminConsultations.tsx
 - 20260308214728_abe41b98-2217-4182-8511-10a994985858.sql
@@ -127,7 +127,7 @@
 - allowScripts
 - Sell video consults as bookings, not hosting
 - AdminClientManagement.tsx
-- ScheduleStep.tsx
+- ReviewStep.tsx
 - platform-billing-checkout/index.ts
 - vercel.json
 - Working rules for this repository
@@ -139,16 +139,16 @@
 - Rollback plan: video consultation stage 1 (service flag)
 - book-a-glow — NextSlot
 - payments
-- framer-motion
+- StickyBottomBar.tsx
 - public.create_booking_with_consultation
 - platform-billing-webhook/index.ts
 - 11. Deployment Constraints
 - 12. Current State
 - 13. Remaining Tasks
-- public.update_loyalty_tracker
+- sheet.tsx
 - calendar.tsx
-- LoyaltyBulkBar.tsx
-- 20260309185554_security_indexes_vault.sql
+- class-variance-authority
+- public.bookings
 - DashboardPreview.tsx
 - ikhokha-checkout/index.ts
 - payfast-checkout/index.ts
@@ -160,7 +160,7 @@
 - display-cards.tsx
 - public.blocked_clients
 - gcal-backfill/index.ts
-- react-router-dom
+- Index.tsx
 - reply-to-review/index.ts
 - IntegrationsGuidePanel.tsx
 - send-email/index.ts
@@ -170,43 +170,53 @@
 - protect_booking_fields_trigger
 - notifications
 - functions_before_video_release.sql
-- Index.tsx
+- HeatmapSection.tsx
 - confirm-booking/index.ts
 - FirstBookingCelebration.tsx
 - 20261029202959_restore_call_out_fee.sql
-- cmdk@^1.1.1
+- TrialCountdownNudge.tsx
 - ikhokha-webhook/index.ts
 - @radix-ui/react-avatar@^1.1.10
-- FigmaDashboardPreview.tsx
-- @radix-ui/react-menubar@^1.1.15
+- SASettings.tsx
+- 20260403214318_platform_events_and_mrr_engine.sql
 - vite-env.d.ts
 - @radix-ui/react-progress@^1.1.7
 - @radix-ui/react-select@^2.2.5
 - next-themes@^0.3.0
 - Pricing.tsx
-- @radix-ui/react-toggle
+- billing_queue
 - register-yoco-webhook/index.ts
-- @radix-ui/react-collapsible@^1.1.11
+- 20260703195943_ensure_tenant_owner_role_and_tenant_row.sql
 - 20260817095419_blocked_email_domains.sql
 - staff_availability_unique_slot
-- @radix-ui/react-label
-- @radix-ui/react-tooltip
+- 2026-11-24 — PhenomeBeauty booking confirmation email explainer
+- public.get_tenant_secret
 - zod@^3.25.76
-- @radix-ui/react-navigation-menu@^1.2.13
-- react-dom
+- 20260516165820_normalise_booking_phones.sql
+- @dnd-kit/sortable
+- framer-motion
 - pending/README.md
 - 20261029195844_log_stale_balance_webhook_events.sql
 - 20261107034436_internal_cron_secrets.sql
-- vaul@^0.9.9
-- @radix-ui/react-radio-group@^1.3.7
+- @dnd-kit/utilities
+- embla-carousel-react@^8.6.0
+- @hookform/resolvers@^3.10.0
+- @radix-ui/react-accordion@^1.2.11
+- @radix-ui/react-checkbox@^1.3.2
+- @radix-ui/react-dropdown-menu@^2.1.15
+- @radix-ui/react-popover
+- @radix-ui/react-tabs@^1.1.12
+- @radix-ui/react-toast
+- @radix-ui/react-toggle-group@^1.1.10
+- react-dom
+- react-hook-form@^7.61.1
 - @supabase/supabase-js
-- tailwindcss-animate@^1.0.7
 
 ## God Nodes (most connected - your core abstractions)
 1. `react` - 132 edges
 2. `lucide-react` - 108 edges
 3. `useTenant()` - 101 edges
-4. `supabase` - 90 edges
+4. `supabase` - 91 edges
 5. `bookings` - 65 edges
 6. `cn()` - 51 edges
 7. `framer-motion` - 49 edges
@@ -219,25 +229,25 @@
   docs/debugging-session-2026-03-11.md → src/hooks/usePublicBusinessConfig.ts
 - `2. Real-world proof arrives late in the homepage sequence` --references--> `CaseStudySection()`  [INFERRED]
   docs/marketing-website-phase-1-audit.md → src/components/home/CaseStudySection.tsx
-- `Cited Findings` --references--> `useVideoConsultationsEnabled()`  [INFERRED]
-  research_notes/Video consultation marketing for NextSlot/nextslot_positioning.md → src/hooks/useVideoConsultationsEnabled.ts
-- `Existing implementation findings` --references--> `SiteFooter()`  [INFERRED]
-  docs/homepage-journey-interaction-map.md → src/components/site/SiteFooter.tsx
-- `Existing implementation findings` --references--> `SiteHeader()`  [INFERRED]
-  docs/homepage-journey-interaction-map.md → src/components/site/SiteHeader.tsx
+- `3. Give the five destinations stable IDs` --references--> `CaseStudySection()`  [INFERRED]
+  docs/homepage-journey-interaction-map.md → src/components/home/CaseStudySection.tsx
+- `Existing implementation findings` --references--> `CaseStudySection()`  [INFERRED]
+  docs/homepage-journey-interaction-map.md → src/components/home/CaseStudySection.tsx
+- `Existing implementation findings` --references--> `HeatmapSection()`  [INFERRED]
+  docs/homepage-journey-interaction-map.md → src/components/home/HeatmapSection.tsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (326 total, 176 thin omitted)
+## Communities (336 total, 181 thin omitted)
 
 ### Community 0 - "AdminSidebar.tsx"
-Cohesion: 0.05
-Nodes (61): addDays(), AdminCalendar(), AvailabilityRow, CalendarBooking, CalendarView, clientEmail(), clientName(), clientPhone() (+53 more)
+Cohesion: 0.08
+Nodes (29): AdminMobileNavProps, mobileIconMap, NAV_GROUPS, ADMIN_NAV_GROUPS, AdminSidebar(), AdminSidebarProps, AdminSidebarView(), AdminSidebarViewProps (+21 more)
 
 ### Community 1 - "use-toast.ts"
 Cohesion: 0.13
-Nodes (25): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, ToastTitle, toastVariants (+17 more)
+Nodes (18): PwaUpdater(), ToastActionElement, ToastProps, Action, ActionType, actionTypes, addToRemoveQueue(), dispatch() (+10 more)
 
 ### Community 2 - "YocoKeysCard.tsx"
 Cohesion: 0.17
@@ -251,41 +261,41 @@ Nodes (33): Cited Findings, Cited Findings, Cited Findings, Cited Findings, Cite
 Cohesion: 0.04
 Nodes (17): corsHeaders, corsHeaders, corsHeaders, TYPE_LABELS, CORS_HEADERS, corsHeaders, CORS_HEADERS, corsHeaders (+9 more)
 
-### Community 5 - "videoConsultation.ts"
-Cohesion: 0.18
-Nodes (14): vitest@^3.2.4, vitest, Cited Findings, StepIndicator(), StepIndicatorProps, steps, buildWhatsAppContactUrl(), canAddToSelection() (+6 more)
+### Community 5 - "Book.tsx"
+Cohesion: 0.17
+Nodes (19): Cited Findings, ReviewStepProps, ScheduleStepProps, useBooking(), getSessionToken(), ResizeHoldResult, SlotHoldState, useSlotHold() (+11 more)
 
 ### Community 6 - "feature-flags/SAFeatureFlags.tsx"
-Cohesion: 0.09
-Nodes (42): FeatureToggleRow(), LifetimeBanner(), LoadingBlock(), PlanSections(), RefreshButton(), SavedButton(), SaveStatus, TenantOption (+34 more)
+Cohesion: 0.10
+Nodes (38): FeatureToggleRow(), LifetimeBanner(), LoadingBlock(), PlanSections(), RefreshButton(), SavedButton(), SaveStatus, TenantOption (+30 more)
 
 ### Community 7 - "useTenant"
-Cohesion: 0.14
-Nodes (24): AdminBookings(), AdminBookingsProps, ConfirmDialog(), ConfirmDialogProps, DetailRow(), EditField(), filters, FilterType (+16 more)
+Cohesion: 0.09
+Nodes (39): @tanstack/react-query, AddServiceModal(), AddServiceModalProps, BookingItem, Service, AdminBookings(), AdminBookingsProps, ConfirmDialog() (+31 more)
 
 ### Community 8 - "dependencies"
 Cohesion: 0.05
-Nodes (43): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, date-fns@^3.6.0, embla-carousel-react@^8.6.0, framer-motion@^12.35.1, @hcaptcha/react-hcaptcha@^1.11.0, lucide-react@^0.462.0 (+35 more)
+Nodes (40): dependencies, clsx@^2.1.1, date-fns@^3.6.0, @dnd-kit/core@^6.3.1, framer-motion@^12.35.1, @hcaptcha/react-hcaptcha@^1.11.0, lucide-react@^0.462.0, @radix-ui/react-alert-dialog@^1.1.14 (+32 more)
 
 ### Community 9 - "devDependencies"
 Cohesion: 0.06
 Nodes (35): devDependencies, autoprefixer@^10.4.21, eslint@^9.32.0, @eslint/js@^9.32.0, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.4.20, globals@^15.15.0, jsdom@^20.0.3 (+27 more)
 
 ### Community 10 - "App.tsx"
-Cohesion: 0.05
-Nodes (55): About, Admin, App(), AuthRecoveryHandler(), BillingSuccess, Book, BookingSoftwareSouthAfrica, BusinessAnalytics (+47 more)
+Cohesion: 0.06
+Nodes (51): Admin, App(), AuthRecoveryHandler(), BillingSuccess, Book, BookingSoftwareSouthAfrica, BusinessAnalytics, BusinessGrowth (+43 more)
 
-### Community 11 - "SAGrowth.tsx"
-Cohesion: 0.21
-Nodes (13): BookingRaw, BookingStat, ChartTooltipProps, CustomTooltip(), daysUntil(), fmtCurrency(), GlassCard(), median() (+5 more)
+### Community 11 - "AdminCalendar.tsx"
+Cohesion: 0.16
+Nodes (28): addDays(), AdminCalendar(), AvailabilityRow, CalendarBooking, CalendarView, clientEmail(), clientName(), clientPhone() (+20 more)
 
 ### Community 12 - "public.tenants"
-Cohesion: 0.06
-Nodes (25): on_auth_user_created, public.handle_new_user(), public.get_user_tenant_id(), public.has_role(), public.tenants, public.user_roles, public.is_tenant_admin(), public.calculate_booking_price() (+17 more)
+Cohesion: 0.10
+Nodes (13): public.is_tenant_admin(), on_auth_user_created, public.handle_new_user(), public.get_user_tenant_id(), public.has_role(), public.user_roles, public.is_tenant_admin(), public.calculate_booking_price() (+5 more)
 
-### Community 13 - "TenantContext.tsx"
-Cohesion: 0.12
-Nodes (17): sonner, AddServiceModal(), AddServiceModalProps, BookingItem, Service, AdminBlockedClients(), BlockedClientRow, BlockClientModal() (+9 more)
+### Community 13 - "ScheduleStep.tsx"
+Cohesion: 0.25
+Nodes (13): HoldTimer(), StepHeading(), StepHeadingProps, getStaffId(), ScheduleStep(), addMinutesToTime(), DayPeriod, dayPeriod() (+5 more)
 
 ### Community 14 - "useNextyInsights.ts"
 Cohesion: 0.09
@@ -293,31 +303,31 @@ Nodes (31): AttachRateRow, BasketTrendRow, ChannelRoiRow, DAY_NAMES, dayBefore()
 
 ### Community 15 - "Admin.tsx"
 Cohesion: 0.10
-Nodes (28): AdminMobileNav(), ArrearsBanner(), Tenant, TenantSubscription, Admin(), AdminAvailability, AdminBookings, AdminCalendar (+20 more)
+Nodes (29): AdminMobileNav(), ArrearsBanner(), Tenant, TenantSubscription, useShellBackground(), Admin(), AdminAvailability, AdminBookings (+21 more)
 
-### Community 16 - "ScheduleStep.tsx"
+### Community 16 - "usePublicTenant"
 Cohesion: 0.18
-Nodes (20): StepHeading(), StepHeadingProps, ReviewStepProps, getStaffId(), ScheduleStep(), ScheduleStepProps, usePublicTenant(), getStaffId() (+12 more)
+Nodes (14): PublicTenantContext, PublicTenantData, usePublicTenant(), getStaffId(), MonthDateAvailability, resolveStaffId(), todayLocalStr(), useDateSlots() (+6 more)
 
-### Community 17 - "usePayshapPayments.ts"
-Cohesion: 0.31
-Nodes (10): AdminPayshapQueue(), fadeUp, resolveAmountLabel(), resolveClaimedAmount(), PAYSHAP_QUERY_KEY(), PayshapBookingRow, useConfirmPayshapBooking(), usePayshapClaimQueue() (+2 more)
+### Community 17 - "PaymentSuccess.tsx"
+Cohesion: 0.17
+Nodes (12): useBusinessTheme(), useBrandFont(), useTheme(), Database, claimPayshapPayment(), fetchPublicBookingSummary(), PayshapIntent, PublicBookingSummary (+4 more)
 
 ### Community 18 - "AdminDashboard.tsx"
-Cohesion: 0.07
-Nodes (41): AdminDashboardView(), ALL_SECTIONS, Appointment, AppointmentsList(), ClientMiniCard(), daysInMonth(), fadeUp, getVisibility() (+33 more)
+Cohesion: 0.08
+Nodes (38): AdminDashboard(), AdminDashboardView(), ALL_SECTIONS, Appointment, AppointmentsList(), ClientMiniCard(), daysInMonth(), fadeUp (+30 more)
 
 ### Community 19 - "package.json"
-Cohesion: 0.06
-Nodes (30): @dnd-kit/core@^6.3.1, @dnd-kit/sortable@^8.0.0, @dnd-kit/utilities@^3.2.2, @hookform/resolvers@^3.10.0, input-otp@^1.4.2, @radix-ui/react-alert-dialog@^1.1.14, @radix-ui/react-checkbox@^1.3.2, @radix-ui/react-context-menu@^2.2.15 (+22 more)
+Cohesion: 0.07
+Nodes (28): cmdk@^1.1.1, input-otp@^1.4.2, pdfjs-dist@^4.4.168, @radix-ui/react-context-menu@^2.2.15, @radix-ui/react-hover-card@^1.1.14, @radix-ui/react-label@^2.1.7, @radix-ui/react-menubar@^1.1.15, @radix-ui/react-radio-group@^1.3.7 (+20 more)
 
 ### Community 20 - "DashboardViews.tsx"
 Cohesion: 0.13
 Nodes (27): allBookings, AvailabilityContent(), BookingsContent(), ConsultationsContent(), DashboardContent(), heatmapData, heatmapSlots, IntegrationsContent() (+19 more)
 
 ### Community 21 - "AdminSettings.tsx"
-Cohesion: 0.17
-Nodes (18): AdminSettings(), Collapsible(), DEPOSIT_PRESETS, isAcquisitionChannel(), LEAD_TIME_PRESETS, MAX_DAYS_PRESETS, MIN_NOTICE_PRESETS, OVERRUN_PRESETS (+10 more)
+Cohesion: 0.10
+Nodes (30): AdminSettings(), Collapsible(), DEPOSIT_PRESETS, isAcquisitionChannel(), LEAD_TIME_PRESETS, MAX_DAYS_PRESETS, MIN_NOTICE_PRESETS, OVERRUN_PRESETS (+22 more)
 
 ### Community 22 - "SuperAdminShell.tsx"
 Cohesion: 0.13
@@ -325,43 +335,43 @@ Nodes (26): ALL_NAV, NAV_GROUPS, NavGroup, NavItem, NavItemButton(), NavItemButt
 
 ### Community 23 - "Pricing.tsx"
 Cohesion: 0.11
-Nodes (30): Privacy, Resources, SiteTerms, PrimaryCTA(), MarketingLayout(), SiteFooter(), navLinks, SiteHeader() (+22 more)
+Nodes (32): react-router-dom, Privacy, Resources, SiteTerms, PrimaryCTA(), MarketingLayout(), SiteFooter(), navLinks (+24 more)
 
 ### Community 24 - "AdminCommunications.tsx"
 Cohesion: 0.20
 Nodes (22): AdminCommunications(), PREVIEW_DATA, buildDefaultWhatsAppMessage(), buildWhatsAppMessage(), clean(), DEFAULT_WHATSAPP_TONE, getWhatsAppTemplateDefault(), MessageData (+14 more)
 
 ### Community 25 - "Login.tsx"
-Cohesion: 0.14
-Nodes (16): Login, HOME_STYLES, MarketingLayoutProps, buildAdminUrl(), edgeFunctionHeaders(), edgeFunctionUrl(), LOVABLE_DOMAINS, MAIN_DOMAINS (+8 more)
+Cohesion: 0.18
+Nodes (14): Login, buildAdminUrl(), edgeFunctionHeaders(), edgeFunctionUrl(), LOVABLE_DOMAINS, MAIN_DOMAINS, SUPABASE_ANON_KEY, SUPABASE_URL (+6 more)
 
 ### Community 26 - "AdminLoyalty.tsx"
-Cohesion: 0.12
+Cohesion: 0.10
 Nodes (32): AdminLoyalty(), AdminLoyaltyProps, CandidatesBar(), FloatingSaveBar(), LOYALTY_INSIGHT_IDS, PRIORITY_STYLES, SettingCard(), SettingCardProps (+24 more)
 
 ### Community 27 - "NotificationBell.tsx"
-Cohesion: 0.29
-Nodes (7): FALLBACK_CONFIG, NotificationBell(), SectionLabel(), TYPE_CONFIG, AppNotification, playNotificationChime(), useRealtimeNotifications()
+Cohesion: 0.14
+Nodes (14): FALLBACK_CONFIG, NotificationBell(), SectionLabel(), TYPE_CONFIG, LOADING_CTX, resolveSubdomainTenantId(), TenantContext, TenantContextValue (+6 more)
 
 ### Community 28 - "tokens.ts"
-Cohesion: 0.16
-Nodes (15): ChartTooltipProps, CustomTooltip(), DATA, RevenueChart(), BP, C, FONT_BODY, FONT_DISPLAY (+7 more)
+Cohesion: 0.13
+Nodes (18): About, CaseStudySection(), Eyebrow(), GROUPS, ChartTooltipProps, CustomTooltip(), DATA, RevenueChart() (+10 more)
 
 ### Community 29 - "platform-monthly-billing/index.ts"
 Cohesion: 0.12
 Nodes (18): BRAND, buildIkSignature(), cors, DAYS_LONG, deltaPill(), escHtml(), fmtDate(), jsStringEscape() (+10 more)
 
 ### Community 30 - "bookings"
-Cohesion: 0.06
-Nodes (33): bookings, idx_bookings_client, idx_bookings_created, idx_bookings_date, idx_bookings_staff, idx_bookings_status, update_bookings_updated_at, public.update_booking_status() (+25 more)
+Cohesion: 0.07
+Nodes (31): bookings, idx_bookings_client, idx_bookings_created, idx_bookings_date, idx_bookings_staff, idx_bookings_status, update_bookings_updated_at, public.update_booking_status() (+23 more)
 
 ### Community 31 - "SARevenue.tsx"
-Cohesion: 0.19
-Nodes (21): ChartTooltipProps, CopyLinkButton(), CreateInvoiceModal(), CustomTooltip(), daysUntil(), fmtDate(), GlassCard(), MarkPaidModal() (+13 more)
+Cohesion: 0.09
+Nodes (36): recharts@^2.15.4, recharts, BookingRaw, BookingStat, ChartTooltipProps, CustomTooltip(), daysUntil(), fmtCurrency() (+28 more)
 
 ### Community 32 - "BusinessThemeProvider.tsx"
-Cohesion: 0.18
-Nodes (14): ADMIN_PATH_PREFIXES, BusinessThemeContext, BusinessThemeContextValue, BusinessThemeProvider(), isAdminPath(), BusinessTheme, BusinessThemeColors, businessThemes (+6 more)
+Cohesion: 0.15
+Nodes (25): ADMIN_PATH_PREFIXES, BusinessThemeContext, BusinessThemeContextValue, BusinessThemeProvider(), isAdminPath(), BusinessTheme, BusinessThemeColors, businessThemes (+17 more)
 
 ### Community 33 - "compilerOptions"
 Cohesion: 0.09
@@ -384,8 +394,8 @@ Cohesion: 0.07
 Nodes (27): Caveats, Cited Findings, Cited Findings, Cited Findings, Cited Findings, Cited Findings, Client contact and payment for online appointments, Competitor positioning: video and online consultations (+19 more)
 
 ### Community 38 - "DetailsStep.tsx"
-Cohesion: 0.11
-Nodes (25): BookingConfirmationProps, ConsultationQRenderer(), ConsultationQRendererProps, DetailsStep(), DetailsStepProps, phoneCodes, PlaceSuggestion, validators (+17 more)
+Cohesion: 0.10
+Nodes (27): date-fns, BookingConfirmation(), BookingConfirmationProps, ConsultationQRenderer(), ConsultationQRendererProps, DetailsStep(), DetailsStepProps, phoneCodes (+19 more)
 
 ### Community 39 - "Phase 1: NextSlot Marketing Website Baseline Audit"
 Cohesion: 0.11
@@ -396,12 +406,12 @@ Cohesion: 0.20
 Nodes (21): AdminIntegrations(), Field(), FieldProps, GoogleCalendarCard(), GoogleCalendarCardProps, IntegrationCard(), IntegrationCardProps, isConfigured() (+13 more)
 
 ### Community 41 - "AdminHelp.tsx"
-Cohesion: 0.28
-Nodes (13): AccordionCard(), AdminHelp(), Callout(), Code(), FaqItem(), FAQS, GoogleCalGuide(), Link() (+5 more)
+Cohesion: 0.19
+Nodes (20): AccordionCard(), AdminHelp(), Callout(), Code(), FaqItem(), FAQS, GoogleCalGuide(), Link() (+12 more)
 
 ### Community 42 - "AdminRecommendations.tsx"
-Cohesion: 0.20
-Nodes (15): InsightIcon(), NextyLoyaltyPanel(), useAdminReducedMotion(), AdminNextyOrb(), AdminNextyOrbProps, AdminRecommendations(), getFilterKey(), InsightFilterKey (+7 more)
+Cohesion: 0.21
+Nodes (14): InsightIcon(), NextyLoyaltyPanel(), AdminNextyOrb(), AdminNextyOrbProps, AdminRecommendations(), getFilterKey(), InsightFilterKey, InsightIcon() (+6 more)
 
 ### Community 43 - "send-billing-receipt/index.ts"
 Cohesion: 0.14
@@ -410,10 +420,6 @@ Nodes (8): corsHeaders, buildReceiptHtml(), buildSnapshotHtml(), escHtml(), fmtR
 ### Community 44 - "AdminBilling.tsx"
 Cohesion: 0.11
 Nodes (27): AdminBilling(), currentBillingMonth(), daysLeft(), formatDate(), PLAN_FEATURES, PLAN_LABELS, PLAN_ORDER, PLAN_PRICES (+19 more)
-
-### Community 45 - "StockScanModal.tsx"
-Cohesion: 0.20
-Nodes (11): pdfjs-dist@^4.4.168, tesseract.js@^5.1.1, pdfjs-dist, tesseract.js, StockScanModal, parseInvoiceText(), pdfToImages(), Props (+3 more)
 
 ### Community 46 - "send-booking-email/index.ts"
 Cohesion: 0.13
@@ -424,32 +430,32 @@ Cohesion: 0.12
 Nodes (16): aliases, components, hooks, lib, ui, utils, rsc, $schema (+8 more)
 
 ### Community 48 - "AdminStock.tsx"
-Cohesion: 0.20
-Nodes (10): AdminDashboard(), ActionType, FormField(), RESTOCK_PILLS, StockItem, StockItemInput, Tab, USE_PILLS (+2 more)
-
-### Community 49 - "@tanstack/react-query"
-Cohesion: 0.18
-Nodes (7): @tanstack/react-query, PublicTenantContext, PublicTenantData, defaultSections, TermsSection, EMPTY, SuggestedAddonsConfig
-
-### Community 50 - "theme-utils.ts"
-Cohesion: 0.47
-Nodes (11): contrastRatio(), flipMutedForeground(), flipPrimary(), getThemeVariant(), invertGradient(), invertHSLString(), invertLightness(), luminance() (+3 more)
-
-### Community 51 - "types.ts"
 Cohesion: 0.13
-Nodes (16): AppRole, EditRoleModal(), GlassCard(), Profile, ROLES, SAUsers(), TenantMap, CompositeTypes (+8 more)
+Nodes (18): ActionType, AdminStock(), FormField(), RESTOCK_PILLS, StockItem, StockItemInput, StockScanModal, Tab (+10 more)
+
+### Community 49 - "loyaltyHelpers.ts"
+Cohesion: 0.33
+Nodes (9): effectiveStatus(), excelToDate(), excelToISO(), exportCSV(), isBirthdaySoon(), isoToDisplay(), normaliseStatus(), timeToBookDays() (+1 more)
+
+### Community 50 - "toast.tsx"
+Cohesion: 0.38
+Nodes (8): Toast, ToastAction, ToastClose, ToastDescription, ToastTitle, toastVariants, ToastViewport, Toaster()
+
+### Community 51 - "SAUsers.tsx"
+Cohesion: 0.32
+Nodes (7): AppRole, EditRoleModal(), GlassCard(), Profile, ROLES, SAUsers(), TenantMap
 
 ### Community 52 - "vitest"
 Cohesion: 0.15
 Nodes (10): vite-plugin-pwa@0.21.1, lovable-tagger@^1.1.13, vite@^5.4.19, @vitejs/plugin-legacy@^5.4.3, @vitejs/plugin-react-swc@^3.11.0, lovable-tagger, vite, vite-plugin-pwa (+2 more)
 
 ### Community 53 - "AdminConsultations.tsx"
-Cohesion: 0.23
-Nodes (14): AdminConsultations(), answeredItems(), changeEntries(), ConsultationAnswerItem, ConsultationChangeEntry, ConsultationJsonFields, ConsultationRow, exportCSV() (+6 more)
+Cohesion: 0.29
+Nodes (12): AdminConsultations(), answeredItems(), changeEntries(), ConsultationAnswerItem, ConsultationChangeEntry, ConsultationJsonFields, ConsultationRow, exportCSV() (+4 more)
 
 ### Community 54 - "20260308214728_abe41b98-2217-4182-8511-10a994985858.sql"
-Cohesion: 0.10
-Nodes (11): booking_items, idx_booking_items_booking, idx_booking_items_service, public.calculate_booking_price(), public.get_app_setting(), public.get_available_slots(), public.get_client_history(), public.get_month_availability() (+3 more)
+Cohesion: 0.11
+Nodes (10): booking_items, idx_booking_items_booking, idx_booking_items_service, public.get_app_setting(), public.get_available_slots(), public.get_client_history(), public.get_month_availability(), public.get_returning_clients_count() (+2 more)
 
 ### Community 55 - "South Africa demand for online consultations and the role of WhatsApp"
 Cohesion: 0.09
@@ -472,24 +478,24 @@ Cohesion: 0.08
 Nodes (23): idx_staff_availability_date, idx_staff_availability_day, idx_staff_availability_staff, staff_availability, update_staff_availability_updated_at, public.check_availability(), public.check_availability(), public.get_available_slots() (+15 more)
 
 ### Community 60 - "public.bookings"
-Cohesion: 0.05
-Nodes (45): public.acquire_slot_hold(), public.get_loyalty_gap_analysis(), public.get_nexty_business_context(), public.get_no_show_leakage(), public.get_quiet_day_analysis(), public.get_rebooking_rate_analysis(), public.get_revenue_per_minute(), public.get_new_vs_returning_clients() (+37 more)
+Cohesion: 0.06
+Nodes (29): public.acquire_slot_hold(), public.get_no_show_leakage(), public.sync_tenant_business_name(), trg_sync_business_name, public.check_availability(), public.get_available_slots(), public.save_staff_daily_override(), public.check_availability() (+21 more)
 
 ### Community 61 - "SplashScreen.tsx"
-Cohesion: 0.11
-Nodes (21): chipIn, chipList, EASE, logoIn, maskedLine, panelContent, rise, screen (+13 more)
+Cohesion: 0.12
+Nodes (21): vitest@^3.2.4, vitest, chipIn, chipList, EASE, logoIn, maskedLine, panelContent (+13 more)
 
 ### Community 62 - "NextSlot current positioning and video-consultation messaging angles"
 Cohesion: 0.09
 Nodes (21): 1. What the public marketing pages say about the audience, 2. Live features that can support proof points, 3. Language to avoid, 4. Proposed messaging angles and headline/subhead pairs, Angles, Cited Findings, Cited Findings, Gaps (+13 more)
 
 ### Community 63 - "react"
-Cohesion: 0.10
-Nodes (31): class-variance-authority, react, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle (+23 more)
+Cohesion: 0.15
+Nodes (19): Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, DialogContent, DialogContentProps (+11 more)
 
 ### Community 64 - "public.booking_items"
-Cohesion: 0.06
-Nodes (20): idx_booking_items_booking_id, idx_booking_items_tenant_id, public.record_mrr_snapshot(), public.get_attach_rate(), get_loyalty_gap_analysis(), public.get_loyalty_gap_analysis(), public.get_nexty_outside_candidates(), public.bookings_with_client (+12 more)
+Cohesion: 0.08
+Nodes (15): idx_booking_items_booking_id, idx_booking_items_tenant_id, public.record_mrr_snapshot(), public.get_attach_rate(), public.recalculate_consistency_status(), public.recalculate_consistency_status(), public.trigger_recalculate_consistency_from_booking_item(), trigger_consistency_status_after_booking_item_change (+7 more)
 
 ### Community 65 - "functions/_shared/security.ts"
 Cohesion: 0.19
@@ -500,8 +506,8 @@ Cohesion: 0.06
 Nodes (33): 10. Final scope boundary, 11.2 Availability security and compatibility, 11.3 Payment — verified live calculation path, 11.4 Payment — verified UI and provider behaviour, 11.5 Payment — deployed Edge Function and webhook behaviour, 11.6 Confirmed implementation order after the trace, 11.7 Additional acceptance tests from the live trace, 11. Deeper live trace — production database and payment paths (+25 more)
 
 ### Community 67 - "Onboarding.tsx"
-Cohesion: 0.14
-Nodes (18): Onboarding, businessThemes, getThemeCssVars(), OnboardingTheme, SuggestedService, availabilityPresets, BLANK_SERVICE, clearPendingPayload() (+10 more)
+Cohesion: 0.15
+Nodes (17): businessThemes, getThemeCssVars(), OnboardingTheme, SuggestedService, availabilityPresets, BLANK_SERVICE, clearPendingPayload(), createTenant() (+9 more)
 
 ### Community 68 - "SATenantHealth.tsx"
 Cohesion: 0.24
@@ -520,20 +526,20 @@ Cohesion: 0.33
 Nodes (9): config, esc(), fetchTenant(), MAIN_DOMAINS, middleware(), nextResponse(), patchMetaName(), patchMetaProp() (+1 more)
 
 ### Community 72 - "LoyaltyClientCard.tsx"
-Cohesion: 0.13
-Nodes (20): AVATAR_COLOURS, avatarColour(), getStatusMeta(), initials(), InlineBirthdayEditor(), InlineClientEditor(), InlineNotesEditor(), InlineStatusEditor() (+12 more)
+Cohesion: 0.14
+Nodes (23): BulkBarProps, FallbackModal(), LoyaltyBulkBar(), useSequentialWaSend(), AVATAR_COLOURS, avatarColour(), getStatusMeta(), initials() (+15 more)
 
 ### Community 73 - "RevenueTrendCard.tsx"
-Cohesion: 0.17
-Nodes (16): AdminMetricExplanation(), AdminMetricExplanationLine, AdminMetricExplanationProps, MetricExplanationBody(), adminFadeVariants(), AdminIconButton, EmptyState(), PERIOD_COMPARE_LABEL (+8 more)
+Cohesion: 0.25
+Nodes (10): EmptyState(), PERIOD_COMPARE_LABEL, PeriodLabel, PERIODS, Props, RevenueTrendCard(), RevenueTrendEntry, Skeleton() (+2 more)
 
 ### Community 74 - "SATenants.tsx"
 Cohesion: 0.29
 Nodes (10): CreateForm, CreateModal(), DeleteModal(), EditModal(), EMPTY_FORM, fmtDate(), GlassCard(), SATenants() (+2 more)
 
 ### Community 75 - "AdminServices.tsx"
-Cohesion: 0.15
-Nodes (28): AdminServices(), EditingService, emptyService(), RuleEditor(), RuleEditorProps, ServiceOption, ServiceReorderRow(), ServiceReorderRowProps (+20 more)
+Cohesion: 0.18
+Nodes (22): AdminServices(), EditingService, emptyService(), RuleEditor(), RuleEditorProps, ServiceOption, ServiceReorderRow(), ServiceReorderRowProps (+14 more)
 
 ### Community 76 - "get-or-create-client/_shared/security.ts"
 Cohesion: 0.25
@@ -556,20 +562,20 @@ Cohesion: 0.20
 Nodes (9): 1. Initial Symptoms, 2. Root Cause Analysis, 9. Supporting Infrastructure Fixes, Book-a-Glow: Debugging Session — 11 March 2026, Manually Confirmed Stuck Booking, Primary Cause: Webhook Never Successfully Processed, Secondary Cause: Hardcoded Address, Table of Contents (+1 more)
 
 ### Community 81 - "services"
-Cohesion: 0.06
-Nodes (29): idx_profiles_email, idx_profiles_role, profiles, update_profiles_updated_at, update_updated_at_column(), idx_services_active, idx_services_category, services (+21 more)
+Cohesion: 0.05
+Nodes (32): idx_profiles_email, idx_profiles_role, profiles, update_profiles_updated_at, update_updated_at_column(), idx_services_active, idx_services_category, services (+24 more)
 
 ### Community 82 - "AdminAvailability.tsx"
 Cohesion: 0.15
 Nodes (25): 11.1 Availability — verified live details, Availability implementation consequences, AdminAvailability(), ALL_SLOTS, DayConfig, normaliseSlot(), normaliseSlots(), AvailabilitySlot (+17 more)
 
 ### Community 83 - "loyalty_tracker"
-Cohesion: 0.09
-Nodes (20): public.calculate_booking_price(), public.create_booking_with_consultation(), public.get_booking_consistency_quote(), loyalty_tracker_tenant_email_unique, public.update_loyalty_tracker(), loyalty_tracker_tenant_phone_unique, public.update_loyalty_tracker(), consistency_guest_status (+12 more)
+Cohesion: 0.10
+Nodes (19): public.calculate_booking_price(), public.create_booking_with_consultation(), public.get_booking_consistency_quote(), loyalty_tracker_tenant_email_unique, public.update_loyalty_tracker(), loyalty_tracker_tenant_phone_unique, public.update_loyalty_tracker(), consistency_guest_status (+11 more)
 
 ### Community 84 - "app_settings"
-Cohesion: 0.09
-Nodes (18): trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger, trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger, trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger, trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger (+10 more)
+Cohesion: 0.13
+Nodes (12): trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger, trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger, trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger, trigger_yoco_webhook_registration(), yoco_webhook_registration_trigger (+4 more)
 
 ### Community 85 - "planFeatureMap.ts"
 Cohesion: 0.20
@@ -592,8 +598,8 @@ Cohesion: 0.28
 Nodes (8): adoptionColor(), avg(), BookingStat, FEATURE_LABELS, FeatureSummary, FeatureUsageRow, SAFeatureAdoption(), TenantRow
 
 ### Community 90 - "public.services"
-Cohesion: 0.21
-Nodes (8): idx_saa_addon_id, idx_saa_service_id, public.service_addon_assignments, unique_service_name_category, public.delete_service_guarded(), public.prevent_archived_service_booking(), services_tenant_archived_idx, trg_prevent_archived_service_booking
+Cohesion: 0.23
+Nodes (7): idx_saa_addon_id, idx_saa_service_id, public.service_addon_assignments, unique_service_name_category, public.delete_service_guarded(), public.prevent_archived_service_booking(), services_tenant_archived_idx
 
 ### Community 91 - "20260524123735_platform_billing_tables.sql"
 Cohesion: 0.26
@@ -616,8 +622,8 @@ Cohesion: 0.25
 Nodes (7): Feature flags that are not wired (decision needed), Frontend work still to do, Live in production, Other findings to address in the security batch (deferred by agreement), Pending, not applied to production, Tenant switch, Video consultation: open items (to return to when the feature is complete)
 
 ### Community 96 - "public.profiles"
-Cohesion: 0.16
-Nodes (10): idx_profiles_role, idx_profiles_tenant_id, on_profile_tenant_set, on_tenant_created, public.handle_profile_tenant_set(), public.handle_tenant_created(), public.current_tenant_id(), public.is_admin() (+2 more)
+Cohesion: 0.09
+Nodes (13): idx_profiles_role, idx_profiles_tenant_id, get_loyalty_gap_analysis(), public.get_loyalty_gap_analysis(), public.get_nexty_outside_candidates(), public.bookings_with_client, public.current_tenant_id(), public.is_admin() (+5 more)
 
 ### Community 97 - "useSupabaseDashboard.ts"
 Cohesion: 0.13
@@ -632,20 +638,20 @@ Cohesion: 0.18
 Nodes (13): Props, SetupChecklistPaymentGate(), TenantPaymentFields, useTenantPaymentFields(), getPlanLabel(), getPlanPaymentFocus(), hasCompletedPaymentSetup(), isLifetimeFree() (+5 more)
 
 ### Community 100 - "AdminSharedUI.tsx"
-Cohesion: 0.09
-Nodes (32): AdminConsistencyPricing(), daysAgo(), GuestStatusRow, NumberField(), ProgramRow, ProgramServiceRow, ServiceRow, UnavailableService (+24 more)
+Cohesion: 0.08
+Nodes (37): sonner, AdminBlockedClients(), BlockedClientRow, AdminConsistencyPricing(), daysAgo(), GuestStatusRow, NumberField(), ProgramRow (+29 more)
 
 ### Community 101 - "SetupChecklist.tsx"
-Cohesion: 0.20
-Nodes (13): ChecklistCelebration(), fireConfetti(), loadConfetti(), Props, GATE_ITEMS, GateItem, GateRow(), GateRowProps (+5 more)
+Cohesion: 0.18
+Nodes (14): ChecklistCelebration(), fireConfetti(), loadConfetti(), Props, GATE_ITEMS, GateItem, GateRow(), GateRowProps (+6 more)
 
 ### Community 103 - "SATroubleshoot.tsx"
-Cohesion: 0.10
-Nodes (25): ACTION_COLOR, ACTION_ICON, AuditLog, fmtDate(), SAAuditLog(), ENV_INFO, GlassCard(), NOTIF_LABELS (+17 more)
+Cohesion: 0.09
+Nodes (27): ACTION_COLOR, ACTION_ICON, AuditLog, fmtDate(), SAAuditLog(), Booking, DiagIssue, FixLog (+19 more)
 
 ### Community 104 - "ClientAlertsModal.tsx"
-Cohesion: 0.25
-Nodes (13): alertCardLayoutId(), ClientAlertsModal(), daysUntilOccasion(), EmptyState(), formatDate(), formatOccasionDate(), SPRING, birthdayClients (+5 more)
+Cohesion: 0.23
+Nodes (14): AdminDashboardViewProps, alertCardLayoutId(), ClientAlertsModal(), ClientAlertsModalProps, daysUntilOccasion(), EmptyState(), formatDate(), formatOccasionDate() (+6 more)
 
 ### Community 106 - "4. Bug #2: protect_booking_financial_fields Trigger"
 Cohesion: 0.33
@@ -664,12 +670,12 @@ Cohesion: 0.20
 Nodes (9): Angles that extend "Record. Understand. Grow.", Channels, page changes and a launch plan, Claims to avoid and the legal questions that gate launch, Competitors sell a generated link, and NextSlot can sell the booking, Conclusion, Limitations, Open questions for the founder, Sell video consults as bookings, not hosting (+1 more)
 
 ### Community 110 - "AdminClientManagement.tsx"
-Cohesion: 0.14
-Nodes (19): AdminBlockedClients, AdminClientManagement(), AdminConsultations, AdminSpecialOccasions, AlertChip, AlertModalType, ProactiveAlertBanner(), Tab (+11 more)
+Cohesion: 0.18
+Nodes (15): AdminBlockedClients, AdminClientManagement(), AdminConsultations, AdminSpecialOccasions, AlertChip, AlertModalType, ProactiveAlertBanner(), Tab (+7 more)
 
-### Community 111 - "ScheduleStep.tsx"
-Cohesion: 0.11
-Nodes (28): BookingBar(), BookingBarProps, HoldTimer(), friendlyBookingError(), GatewayMark(), PaymentChoice, phaseLabel(), redirectToPayfast() (+20 more)
+### Community 111 - "ReviewStep.tsx"
+Cohesion: 0.17
+Nodes (11): friendlyBookingError(), GatewayMark(), PaymentChoice, phaseLabel(), redirectToPayfast(), ReviewStep(), SubmitPhase, useConsistencyQuote() (+3 more)
 
 ### Community 112 - "platform-billing-checkout/index.ts"
 Cohesion: 0.40
@@ -715,13 +721,13 @@ Nodes (4): book-a-glow — NextSlot, Environment Variables, Local Development, S
 Cohesion: 0.11
 Nodes (17): idx_payments_booking, idx_payments_client, idx_payments_created, idx_payments_status, payments, update_payments_updated_at, idx_payments_gateway, get_returning_clients_count() (+9 more)
 
-### Community 123 - "framer-motion"
-Cohesion: 0.13
-Nodes (19): date-fns, framer-motion, BookingConfirmation(), ServicesStep(), ServicesStepProps, useBrandFont(), defaults, PublicBusinessConfig (+11 more)
+### Community 123 - "StickyBottomBar.tsx"
+Cohesion: 0.19
+Nodes (15): BookingBar(), BookingBarProps, ServicesStep(), ServicesStepProps, StickyBottomBar(), StickyBottomBarProps, categoryLabel(), PublicService (+7 more)
 
 ### Community 124 - "public.create_booking_with_consultation"
-Cohesion: 0.20
-Nodes (5): public.acquire_slot_hold(), public.create_booking_with_consultation(), public.reject_payshap_booking(), public.release_failed_gateway_booking(), public.create_booking_with_consultation()
+Cohesion: 0.10
+Nodes (11): idx_payments_booking_id, idx_payments_client_id, idx_payments_tenant_id, public.acquire_slot_hold(), public.create_booking_with_consultation(), public.reject_payshap_booking(), public.release_failed_gateway_booking(), public.cancel_expired_pending_bookings() (+3 more)
 
 ### Community 126 - "11. Deployment Constraints"
 Cohesion: 0.50
@@ -735,17 +741,21 @@ Nodes (4): 12. Current State, ✅ Fixed, ⏳ Pending Deployment, ❓ Untested
 Cohesion: 0.50
 Nodes (4): 13. Remaining Tasks, Immediate (Before Going Live), Known Limitations, Short Term
 
+### Community 129 - "sheet.tsx"
+Cohesion: 0.28
+Nodes (8): SheetContent, SheetContentProps, SheetDescription, SheetFooter(), SheetHeader(), SheetOverlay, SheetTitle, sheetVariants
+
 ### Community 130 - "calendar.tsx"
 Cohesion: 0.43
 Nodes (5): Button, ButtonProps, buttonVariants, Calendar(), CalendarProps
 
-### Community 131 - "LoyaltyBulkBar.tsx"
-Cohesion: 0.36
-Nodes (8): BulkBarProps, FallbackModal(), LoyaltyBulkBar(), useSequentialWaSend(), LoyaltyClientCardProps, buildWaMessage(), LoyaltyRow, WhatsAppTone
+### Community 131 - "class-variance-authority"
+Cohesion: 0.32
+Nodes (6): class-variance-authority@^0.7.1, class-variance-authority, Label, labelVariants, Toggle, toggleVariants
 
-### Community 132 - "20260309185554_security_indexes_vault.sql"
-Cohesion: 0.07
-Nodes (21): idx_bookings_booking_date, idx_bookings_client_id, idx_bookings_date_start, idx_bookings_staff_date, idx_bookings_status, idx_bookings_tenant_id, idx_bookings_yoco_checkout, idx_payments_booking_id (+13 more)
+### Community 132 - "public.bookings"
+Cohesion: 0.06
+Nodes (29): idx_bookings_booking_date, idx_bookings_client_id, idx_bookings_date_start, idx_bookings_staff_date, idx_bookings_status, idx_bookings_tenant_id, idx_bookings_yoco_checkout, idx_staff_avail_staff_date (+21 more)
 
 ### Community 133 - "DashboardPreview.tsx"
 Cohesion: 0.25
@@ -757,7 +767,7 @@ Nodes (3): buildSignature(), corsHeaders, jsStringEscape()
 
 ### Community 137 - "lucide-react"
 Cohesion: 0.09
-Nodes (23): lucide-react, SuperAdmin, AdminLogin(), AdminLoginProps, getTenantSlugFromUrl(), View, Props, tiers (+15 more)
+Nodes (24): lucide-react, react, AdminLogin(), AdminLoginProps, getTenantSlugFromUrl(), View, Props, tiers (+16 more)
 
 ### Community 138 - "20260307083447_009_add_tenant_id_to_missing_tables.sql"
 Cohesion: 0.17
@@ -779,9 +789,9 @@ Nodes (4): DisplayCard(), DisplayCardProps, DisplayCards(), DisplayCardsProps
 Cohesion: 0.70
 Nodes (4): blocked_clients_email_idx, blocked_clients_phone_idx, blocked_clients_tenant_id_idx, public.blocked_clients
 
-### Community 144 - "react-router-dom"
-Cohesion: 0.12
-Nodes (10): @testing-library/react@^16.0.0, react-router-dom, @testing-library/react, CarouselDots(), HomeJourneyNav(), HomeJourneyNavProps, ITEMS, HomePricingPreview() (+2 more)
+### Community 144 - "Index.tsx"
+Cohesion: 0.09
+Nodes (21): 3. Give the five destinations stable IDs, Existing implementation findings, Index, CarouselDots(), CTASection(), FeaturesSection(), HeroSection(), HomeJourneyNav() (+13 more)
 
 ### Community 146 - "IntegrationsGuidePanel.tsx"
 Cohesion: 0.47
@@ -800,12 +810,12 @@ Cohesion: 0.24
 Nodes (8): booking_notification_trigger, notifications, notifications_tenant_id_created_at_idx, notify_on_booking_event(), idx_loyalty_tracker_tenant_id, idx_notifications_tenant_id, idx_payments_tenant_id, idx_profiles_tenant_id
 
 ### Community 153 - "functions_before_video_release.sql"
-Cohesion: 0.09
-Nodes (23): public.acquire_slot_hold(), public.check_availability(), public.get_available_slots(), public.get_booking_horizon_availability(), public.is_tenant_admin(), public.reschedule_booking(), public.resize_slot_hold(), public.save_staff_availability() (+15 more)
+Cohesion: 0.07
+Nodes (29): public.acquire_slot_hold(), public.check_availability(), public.get_available_slots(), public.get_booking_horizon_availability(), public.reschedule_booking(), public.resize_slot_hold(), public.save_staff_availability(), public.save_staff_daily_override() (+21 more)
 
-### Community 154 - "Index.tsx"
-Cohesion: 0.12
-Nodes (22): 3. Give the five destinations stable IDs, Existing implementation findings, CaseStudySection(), CTASection(), Eyebrow(), FeaturesSection(), GROUPS, HEAT_ROWS (+14 more)
+### Community 154 - "HeatmapSection.tsx"
+Cohesion: 0.21
+Nodes (13): Card(), FigmaDashboardPreview(), Heatmap(), MetricCard(), MobileFrame(), HEAT_ROWS, HeatmapSection(), TIME_LABELS (+5 more)
 
 ### Community 156 - "FirstBookingCelebration.tsx"
 Cohesion: 0.53
@@ -815,38 +825,58 @@ Nodes (4): fireConfetti(), FirstBookingCelebration(), loadConfetti(), seenKey()
 Cohesion: 0.33
 Nodes (4): public.booking_callout_fee_waivers, public.waive_call_out_fee(), nextslot_private.restore_call_out_fee_atomic(), public.booking_callout_fee_restorations
 
-### Community 161 - "FigmaDashboardPreview.tsx"
-Cohesion: 0.73
-Nodes (5): Card(), FigmaDashboardPreview(), Heatmap(), MetricCard(), MobileFrame()
+### Community 158 - "TrialCountdownNudge.tsx"
+Cohesion: 0.29
+Nodes (6): DashboardStockAlertsProps, fadeUp, StockAlertItem, getDaysLeft(), TrialCountdownNudge(), getAccountState()
+
+### Community 161 - "SASettings.tsx"
+Cohesion: 0.38
+Nodes (6): ENV_INFO, GlassCard(), NOTIF_LABELS, NotifPrefs, SASettings(), SectionHeader()
+
+### Community 162 - "20260403214318_platform_events_and_mrr_engine.sql"
+Cohesion: 0.48
+Nodes (6): idx_mrr_snapshots_month, idx_platform_events_event, idx_platform_events_recorded_at, idx_platform_events_tenant_event, public.mrr_snapshots, public.platform_events
 
 ### Community 169 - "Pricing.tsx"
-Cohesion: 0.09
-Nodes (24): 1. Add a homepage-only journey index, 2. Make the hero CTA initiate the journey, 4. Use the smallest layout adjustments possible, Acceptance criteria, Agreed experience, Expected file touchpoints, Homepage Journey Interaction Map, Important implementation recommendation (+16 more)
+Cohesion: 0.08
+Nodes (25): 1. Add a homepage-only journey index, 2. Make the hero CTA initiate the journey, 4. Use the smallest layout adjustments possible, Acceptance criteria, Agreed experience, Expected file touchpoints, Homepage Journey Interaction Map, Important implementation recommendation (+17 more)
 
-### Community 180 - "react-dom"
-Cohesion: 0.38
-Nodes (5): react-dom@^18.3.1, react-dom, BookingSheet(), BookingSheetProps, renderSheet()
+### Community 170 - "billing_queue"
+Cohesion: 0.60
+Nodes (5): billing_queue, billing_queue_billing_month_idx, billing_queue_created_at_idx, billing_queue_status_idx, billing_queue_tenant_id_idx
+
+### Community 172 - "20260703195943_ensure_tenant_owner_role_and_tenant_row.sql"
+Cohesion: 0.60
+Nodes (4): on_profile_tenant_set, on_tenant_created, public.handle_profile_tenant_set(), public.handle_tenant_created()
+
+### Community 175 - "2026-11-24 — PhenomeBeauty booking confirmation email explainer"
+Cohesion: 0.50
+Nodes (3): 2026-11-24 — PhenomeBeauty booking confirmation email explainer, Database migration status, Supabase Edge Function Deployment Notes
+
+### Community 180 - "framer-motion"
+Cohesion: 0.19
+Nodes (9): @testing-library/react@^16.0.0, framer-motion, @testing-library/react, BookingSheet(), BookingSheetProps, renderSheet(), StepIndicator(), StepIndicatorProps (+1 more)
 
 ### Community 182 - "pending/README.md"
 Cohesion: 0.40
 Nodes (4): Availability drafts (not applied), Booking drafts (not applied), Pending migrations (not applied), Stage 2 tests
 
 ## Knowledge Gaps
-- **176 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **181 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `AdminSidebar.tsx`, `use-toast.ts`, `YocoKeysCard.tsx`, `LoyaltyBulkBar.tsx`, `calendar.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `dependencies`, `lucide-react`, `App.tsx`, `SAGrowth.tsx`, `TenantContext.tsx`, `Admin.tsx`, `ScheduleStep.tsx`, `usePayshapPayments.ts`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `react-router-dom`, `DashboardViews.tsx`, `AdminCommunications.tsx`, `Login.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `tokens.ts`, `Index.tsx`, `Pricing.tsx`, `SARevenue.tsx`, `BusinessThemeProvider.tsx`, `DetailsStep.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `Pricing.tsx`, `AdminBilling.tsx`, `StockScanModal.tsx`, `AdminStock.tsx`, `@tanstack/react-query`, `types.ts`, `react-dom`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `SASystemHealth.tsx`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `AdminClientManagement.tsx`, `ScheduleStep.tsx`, `SuperAdminShell.tsx`, `framer-motion`?**
+- **Why does `react` connect `lucide-react` to `AdminSidebar.tsx`, `use-toast.ts`, `YocoKeysCard.tsx`, `calendar.tsx`, `class-variance-authority`, `sheet.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `dependencies`, `Book.tsx`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `Admin.tsx`, `Index.tsx`, `usePublicTenant`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `DashboardViews.tsx`, `Pricing.tsx`, `AdminCommunications.tsx`, `SuperAdminShell.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `tokens.ts`, `TrialCountdownNudge.tsx`, `SARevenue.tsx`, `BusinessThemeProvider.tsx`, `SASettings.tsx`, `Login.tsx`, `DetailsStep.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `Pricing.tsx`, `AdminBilling.tsx`, `AdminStock.tsx`, `toast.tsx`, `SAUsers.tsx`, `framer-motion`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `react`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `PaymentSuccess.tsx`, `SASystemHealth.tsx`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `AdminClientManagement.tsx`, `ReviewStep.tsx`, `StickyBottomBar.tsx`?**
   _High betweenness centrality (0.099) - this node is a cross-community bridge._
 - **Should `AdminSidebar.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.05157894736842105 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `AdminSidebar.tsx`, `use-toast.ts`, `YocoKeysCard.tsx`, `LoyaltyBulkBar.tsx`, `calendar.tsx`, `DashboardPreview.tsx`, `videoConsultation.ts`, `useTenant`, `dependencies`, `feature-flags/SAFeatureFlags.tsx`, `App.tsx`, `SAGrowth.tsx`, `TenantContext.tsx`, `display-cards.tsx`, `Admin.tsx`, `react-router-dom`, `usePayshapPayments.ts`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `ScheduleStep.tsx`, `DashboardViews.tsx`, `AdminCommunications.tsx`, `Pricing.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `SuperAdminShell.tsx`, `tokens.ts`, `SARevenue.tsx`, `Login.tsx`, `DetailsStep.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `Pricing.tsx`, `AdminBilling.tsx`, `StockScanModal.tsx`, `AdminStock.tsx`, `types.ts`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `react`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `SASystemHealth.tsx`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `AdminClientManagement.tsx`, `ScheduleStep.tsx`, `framer-motion`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+  _Cohesion score 0.08170731707317073 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `lucide-react` to `AdminSidebar.tsx`, `sheet.tsx`, `YocoKeysCard.tsx`, `calendar.tsx`, `DashboardPreview.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `dependencies`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `display-cards.tsx`, `Admin.tsx`, `Index.tsx`, `PaymentSuccess.tsx`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `DashboardViews.tsx`, `Pricing.tsx`, `AdminCommunications.tsx`, `SuperAdminShell.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `Login.tsx`, `TrialCountdownNudge.tsx`, `SARevenue.tsx`, `SASettings.tsx`, `DetailsStep.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `Pricing.tsx`, `AdminBilling.tsx`, `AdminStock.tsx`, `toast.tsx`, `SAUsers.tsx`, `framer-motion`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `react`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `SASystemHealth.tsx`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `AdminClientManagement.tsx`, `ReviewStep.tsx`, `StickyBottomBar.tsx`?**
+  _High betweenness centrality (0.067) - this node is a cross-community bridge._
 - **Should `use-toast.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12561576354679804 - nodes in this community are weakly interconnected._
-- **Why does `supabase` connect `lucide-react` to `AdminSidebar.tsx`, `YocoKeysCard.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `App.tsx`, `SAGrowth.tsx`, `TenantContext.tsx`, `useNextyInsights.ts`, `Admin.tsx`, `ScheduleStep.tsx`, `usePayshapPayments.ts`, `AdminSettings.tsx`, `AdminCommunications.tsx`, `Login.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `SARevenue.tsx`, `BusinessThemeProvider.tsx`, `DetailsStep.tsx`, `AdminIntegrations.tsx`, `Pricing.tsx`, `AdminRecommendations.tsx`, `AdminBilling.tsx`, `StockScanModal.tsx`, `AdminStock.tsx`, `@tanstack/react-query`, `types.ts`, `AdminConsultations.tsx`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `SASystemHealth.tsx`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `AdminClientManagement.tsx`, `ScheduleStep.tsx`, `framer-motion`?**
-  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+  _Cohesion score 0.12987012987012986 - nodes in this community are weakly interconnected._
+- **Why does `supabase` connect `lucide-react` to `YocoKeysCard.tsx`, `Book.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `useNextyInsights.ts`, `Admin.tsx`, `usePublicTenant`, `PaymentSuccess.tsx`, `AdminSettings.tsx`, `AdminCommunications.tsx`, `Login.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `SARevenue.tsx`, `BusinessThemeProvider.tsx`, `SASettings.tsx`, `DetailsStep.tsx`, `AdminIntegrations.tsx`, `Pricing.tsx`, `AdminRecommendations.tsx`, `AdminBilling.tsx`, `AdminStock.tsx`, `SAUsers.tsx`, `AdminConsultations.tsx`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `SASystemHealth.tsx`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `AdminClientManagement.tsx`, `ReviewStep.tsx`, `StickyBottomBar.tsx`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._
 - **Should `Risks and claims to avoid: marketing online consultations on NextSlot (South Africa)` be split into smaller, more focused modules?**
   _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
 - **Should `ref_https` be split into smaller, more focused modules?**

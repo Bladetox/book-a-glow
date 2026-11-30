@@ -8,6 +8,7 @@ import { usePublicBusinessConfig } from "@/hooks/usePublicBusinessConfig";
 import { useBusinessTheme } from "@/contexts/BusinessThemeProvider";
 import { useBrandFont } from "@/hooks/useBrandFont";
 import { formatPrice } from "@/lib/bookingFormat";
+import { fetchPublicBookingSummary } from "@/lib/publicBooking";
 
 const REDIRECT_SECONDS = 12;
 const PHENOMEBEAUTY_TENANT_ID = "phenomebeauty";
@@ -149,11 +150,9 @@ const PaymentSuccess = () => {
     let attempts = 0;
     const poll = async () => {
       attempts++;
-      const { data } = await supabase
-        .from("bookings")
-        .select("id, booking_date, start_time, deposit_amount, total_amount, deposit_paid, full_payment_received, tenant_id, service_ids")
-        .eq("id", bookingId)
-        .single();
+      // Guests are anon and cannot read the bookings table; this RPC returns
+      // only date, time and amounts for the booking ID in the return URL.
+      const data = await fetchPublicBookingSummary(bookingId).catch(() => null);
       if (data) {
         setBooking(data);
         setIsVideo(await isVideoBooking(data.service_ids));

@@ -20,6 +20,7 @@ import HoldTimer from "@/components/booking/HoldTimer";
 import StepHeading from "@/components/booking/StepHeading";
 import { formatDayMonth, formatDuration, formatPrice } from "@/lib/bookingFormat";
 import type { ScheduleMode } from "@/lib/videoConsultation";
+import { claimPayshapPayment, type PayshapIntent } from "@/lib/publicBooking";
 import YocoImg from "@/assets/Yoco.svg";
 import PayfastImg from "@/assets/Payfast.webp";
 import PayshapImg from "@/assets/payshap.png";
@@ -350,36 +351,12 @@ const ReviewStep = ({
   const confirmDisabled = submitting || (!holdId && !pendingBookingId);
 
   const ensureBookingCreated = async (): Promise<string> => {
+    const payshapIntent: PayshapIntent = paymentChoice === "payshap_full" ? "full" : "deposit";
     if (pendingBookingId) {
+      // Retry: claiming again with the same intent is a no-op; a different
+      // intent is rejected by the RPC.
       if (config.payshapEnabled) {
-        const intent = paymentChoice === "payshap_full" ? "full" : "deposit";
-        const { data: existingClaim, error: claimReadError } = await supabase
-          .from("bookings")
-          .select("status, payshap_payment_intent")
-          .eq("id", pendingBookingId)
-          .eq("tenant_id", tenantId)
-          .maybeSingle();
-        if (claimReadError) throw claimReadError;
-        if (!existingClaim) throw new Error("Could not verify the PayShap booking claim.");
-
-        if (existingClaim.status !== "payment_claimed") {
-          const { data: updatedClaim, error: claimUpdateError } = await supabase
-            .from("bookings")
-            .update({
-              status: "payment_claimed",
-              payshap_payment_intent: intent,
-              payshap_claimed_at: new Date().toISOString(),
-            })
-            .eq("id", pendingBookingId)
-            .eq("tenant_id", tenantId)
-            .in("status", ["pending", "awaiting_payshap"])
-            .select("id")
-            .maybeSingle();
-          if (claimUpdateError) throw claimUpdateError;
-          if (!updatedClaim) throw new Error("The PayShap booking could not be placed on hold.");
-        } else if (existingClaim.payshap_payment_intent !== intent) {
-          throw new Error("This booking already has a different PayShap payment selection.");
-        }
+        await claimPayshapPayment(pendingBookingId, tenantId, payshapIntent);
       }
       return pendingBookingId;
     }
@@ -492,21 +469,7 @@ const ReviewStep = ({
     setPendingBookingId(bookingId);
 
     if (config.payshapEnabled) {
-      const intent = paymentChoice === "payshap_full" ? "full" : "deposit";
-      const { data: updatedClaim, error: claimUpdateError } = await supabase
-        .from("bookings")
-        .update({
-          status: "payment_claimed",
-          payshap_payment_intent: intent,
-          payshap_claimed_at: new Date().toISOString(),
-        })
-        .eq("id", bookingId)
-        .eq("tenant_id", tenantId)
-        .eq("status", "pending")
-        .select("id")
-        .maybeSingle();
-      if (claimUpdateError) throw claimUpdateError;
-      if (!updatedClaim) throw new Error("The PayShap booking could not be placed on hold.");
+      await claimPayshapPayment(bookingId, tenantId, payshapIntent);
 
       // Guest checkout runs as anon. The payments table intentionally does
       // not grant anonymous INSERT; the tenant admin records the verified
