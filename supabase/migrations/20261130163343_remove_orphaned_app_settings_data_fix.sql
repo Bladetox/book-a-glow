@@ -1,0 +1,3 @@
+-- Data-only change: removes app_settings rows whose tenant_id does not match
+-- any tenant (leftover placeholder ids and one removed tenant).
+-- Applied as a data change; no schema change.
