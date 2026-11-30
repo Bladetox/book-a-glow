@@ -39,6 +39,21 @@ function jsStringEscape(str: string): string {
     .replace(/\u0000/g, "\\0");
 }
 
+// The tenant's iKhokha app key, stored encrypted by save-ikhokha-keys and
+// read only through the get_tenant_secret RPC.
+async function getIkhokhaAppKey(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  tenantId: string
+): Promise<string | null> {
+  const { data, error } = await supabase.rpc("get_tenant_secret", {
+    p_tenant_id: tenantId,
+    p_key:       "ikhokha_app_key",
+  });
+  if (error) throw error;
+  return typeof data === "string" && data.trim() !== "" ? data : null;
+}
+
 async function buildSignature(
   appKey: string,
   path: string,
@@ -182,11 +197,13 @@ serve(async (req) => {
     }
 
     // ── 4. Fetch iKhokha credentials using tenant slug ─────────────────────
+    // The app key is stored encrypted (save-ikhokha-keys); app_settings only
+    // holds the vault:configured marker for it.
     const { data: settingsRows, error: settingsErr } = await adminClient
       .from("app_settings")
       .select("key, value")
       .eq("tenant_id", tenant_id)
-      .in("key", ["ikhokha_app_id", "ikhokha_app_key", "ikhokha_mode", "requires_deposit"]);
+      .in("key", ["ikhokha_app_id", "ikhokha_mode", "requires_deposit"]);
 
     if (settingsErr) throw settingsErr;
 
@@ -194,7 +211,7 @@ serve(async (req) => {
     for (const row of settingsRows ?? []) settings[row.key] = row.value;
 
     const appId  = settings.ikhokha_app_id;
-    const appKey = settings.ikhokha_app_key;
+    const appKey = await getIkhokhaAppKey(adminClient, tenant_id);
     const mode   = (settings.ikhokha_mode ?? "live") as "live" | "test";
 
     if (!appId || !appKey)

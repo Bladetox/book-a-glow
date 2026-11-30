@@ -113,10 +113,20 @@ Deno.serve(async (req) => {
       .from("app_settings")
       .select("key, value")
       .eq("tenant_id", PLATFORM_TENANT)
-      .in("key", ["ikhokha_app_id", "ikhokha_app_key"]);
+      .in("key", ["ikhokha_app_id"]);
 
     const creds: Record<string, string> = {};
     for (const row of credRows ?? []) creds[row.key] = row.value;
+
+    // The app key is stored encrypted (save-ikhokha-keys) and read only via
+    // get_tenant_secret; app_settings holds just a vault:configured marker.
+    const { data: appKeySecret } = await admin.rpc("get_tenant_secret", {
+      p_tenant_id: PLATFORM_TENANT,
+      p_key:       "ikhokha_app_key",
+    });
+    if (typeof appKeySecret === "string" && appKeySecret.trim() !== "") {
+      creds.ikhokha_app_key = appKeySecret;
+    }
 
     if (!creds.ikhokha_app_id || creds.ikhokha_app_id !== ikAppId) {
       console.error(
@@ -126,7 +136,7 @@ Deno.serve(async (req) => {
     }
 
     if (!creds.ikhokha_app_key) {
-      console.error("[platform-billing-webhook] No platform app_key found in app_settings");
+      console.error("[platform-billing-webhook] No platform app_key configured");
       return new Response("OK", { status: 200 });
     }
 

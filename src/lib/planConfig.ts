@@ -171,50 +171,41 @@ export function isInstantPaymentPlan(plan: string | null | undefined): boolean {
  * Returns true when the tenant has completed minimum payment configuration
  * for their plan tier:
  *
- *   starter              → payshap_account_number must be present
- *   flow / professional / studio → at least one of: yoco_secret_key (live or test),
- *                                  ikhokha_merchant_id, or payfast_merchant_id
+ *   starter              → PayShap set up
+ *   flow / professional / studio → at least one card gateway: Yoco, iKhokha
+ *                                  or PayFast
+ *   lifetime-free (any plan)     → PayShap or any card gateway
  *
- * is_lifetime_free is accepted here so the gate can short-circuit to the
- * starter-tier check for rewarded tenants regardless of their plan column.
+ * The has* flags come from the get_payment_setup_status RPC, which checks
+ * where each gateway is actually configured (the browser cannot read the
+ * tenants payment columns). See SetupChecklistPaymentGate.
  *
  * NOTE: paynow_number is NOT checked here. PayNow is not a book-a-glow
  * payment method. The tenants.paynow_number column exists as a legacy
  * DB field but must not surface in any tenant-facing UI or gate logic.
  */
+/** React Query key for the get_payment_setup_status RPC (checklist payment gate). */
+export const PAYMENT_SETUP_STATUS_KEY = 'payment-setup-status';
+
 export function hasCompletedPaymentSetup(params: {
   plan: string | null | undefined;
   is_lifetime_free?: boolean | null;
-  payshap_account_number?: string | null;
-  yoco_secret_key_live?: string | null;
-  yoco_secret_key_test?: string | null;
-  payfast_merchant_id?: string | null;
-  ikhokha_merchant_id?: string | null;
+  hasPayShap: boolean;
+  hasYoco: boolean;
+  hasIkhokha: boolean;
+  hasPayfast: boolean;
 }): boolean {
-  const {
-    plan,
-    is_lifetime_free,
-    payshap_account_number,
-    yoco_secret_key_live,
-    yoco_secret_key_test,
-    payfast_merchant_id,
-    ikhokha_merchant_id,
-  } = params;
+  const { plan, is_lifetime_free, hasPayShap, hasYoco, hasIkhokha, hasPayfast } = params;
+  const hasCard = hasYoco || hasIkhokha || hasPayfast;
 
-  const hasPayShap = !!(payshap_account_number?.trim());
+  // Lifetime-free tenants: PayShap is sufficient regardless of plan, and so
+  // is a card gateway (a rewarded tenant on a card plan may take card only).
+  if (isLifetimeFree(is_lifetime_free)) return hasPayShap || hasCard;
 
-  // Lifetime-free tenants: PayShap number is sufficient regardless of plan
-  if (isLifetimeFree(is_lifetime_free)) return hasPayShap;
-
-  // Starter: PayShap number is sufficient
+  // Starter: PayShap is the plan's payment method
   if (!isYocoPlan(plan)) return hasPayShap;
 
   // Flow / Professional / Studio: at least one card provider required
   // (PayShap is not enforced at this tier — card checkout is the primary gateway)
-  const hasYoco =
-    !!(yoco_secret_key_live?.trim()) || !!(yoco_secret_key_test?.trim());
-  const hasIkhokha = !!(ikhokha_merchant_id?.trim());
-  const hasPayfast = !!(payfast_merchant_id?.trim());
-
-  return hasYoco || hasIkhokha || hasPayfast;
+  return hasCard;
 }

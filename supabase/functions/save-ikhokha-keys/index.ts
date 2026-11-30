@@ -6,6 +6,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// NextSlot's own iKhokha account (platform billing) is stored under this
+// tenant id and may be saved by a SuperAdmin or the platform owner.
+const PLATFORM_TENANT = "platform";
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -29,39 +33,69 @@ serve(async (req) => {
     const body = await req.json();
     const { app_id, app_key, mode = "test", tenant_id } = body as {
       app_id: string;
-      app_key: string;
+      app_key?: string;
       mode: "live" | "test";
       tenant_id: string;
     };
 
-    if (!app_id?.trim()) throw new Error("app_id is required");
-    if (!app_key?.trim()) throw new Error("app_key is required");
+    const appId  = String(app_id ?? "").trim();
+    const appKey = String(app_key ?? "").trim();
+
+    if (!appId) throw new Error("app_id is required");
     if (!["live", "test"].includes(mode)) throw new Error("mode must be live or test");
     if (!tenant_id?.trim()) throw new Error("tenant_id is required");
 
-    // Verify the caller actually owns this tenant
+    // Who may save: the tenant's owner (or the legacy UUID-as-tenant pattern),
+    // or a SuperAdmin / platform owner for the platform's own account.
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: tenant, error: tenantError } = await adminClient
-      .from("tenants")
-      .select("id")
-      .eq("id", tenant_id)
-      .eq("owner_id", user.id)
-      .maybeSingle();
+    let allowed = false;
+    if (tenant_id === PLATFORM_TENANT) {
+      const [{ data: isSuperAdmin }, { data: isPlatformOwner }] = await Promise.all([
+        userClient.rpc("is_super_admin"),
+        userClient.rpc("is_platform_owner"),
+      ]);
+      allowed = !!isSuperAdmin || !!isPlatformOwner;
+    } else {
+      const { data: tenant, error: tenantError } = await adminClient
+        .from("tenants")
+        .select("id")
+        .eq("id", tenant_id)
+        .eq("owner_id", user.id)
+        .maybeSingle();
+      allowed = (!tenantError && !!tenant) || tenant_id === user.id;
+    }
 
-    // Fallback: also allow if tenant_id matches user.id (legacy UUID-as-tenant pattern)
-    const tenantOwned = !tenantError && tenant;
-    const uuidFallback = tenant_id === user.id;
-
-    if (!tenantOwned && !uuidFallback) {
+    if (!allowed) {
       throw new Error("Forbidden: you do not own this tenant");
+    }
+
+    // The app key is stored encrypted and read back only by the iKhokha
+    // functions via get_tenant_secret. A blank key keeps the one saved.
+    if (appKey) {
+      const { error: secretErr } = await adminClient.rpc("upsert_tenant_secret", {
+        p_tenant_id: tenant_id,
+        p_key:       "ikhokha_app_key",
+        p_value:     appKey,
+      });
+      if (secretErr) {
+        console.error("[save-ikhokha-keys] secret write failed:", secretErr);
+        throw new Error("Failed to save the app key");
+      }
+    } else {
+      const { data: hasKey, error: existsErr } = await adminClient.rpc("tenant_secret_exists", {
+        p_tenant_id: tenant_id,
+        p_key:       "ikhokha_app_key",
+      });
+      if (existsErr) throw existsErr;
+      if (!hasKey) throw new Error("app_key is required");
     }
 
     const now = new Date().toISOString();
     const rows = [
-      { tenant_id, key: "ikhokha_app_id",  value: app_id.trim(),  updated_at: now },
-      { tenant_id, key: "ikhokha_app_key", value: app_key.trim(), updated_at: now },
-      { tenant_id, key: "ikhokha_mode",    value: mode,           updated_at: now },
-      { tenant_id, key: "ikhokha_enabled", value: "true",         updated_at: now },
+      { tenant_id, key: "ikhokha_app_id",  value: appId,              updated_at: now },
+      { tenant_id, key: "ikhokha_app_key", value: "vault:configured", updated_at: now },
+      { tenant_id, key: "ikhokha_mode",    value: mode,               updated_at: now },
+      { tenant_id, key: "ikhokha_enabled", value: "true",             updated_at: now },
     ];
 
     const { error } = await adminClient

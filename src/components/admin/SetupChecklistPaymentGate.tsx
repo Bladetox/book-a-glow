@@ -11,6 +11,7 @@
  * │ flow         │ At least one of: Yoco, iKhokha, or PayFast        │
  * │ professional │ At least one of: Yoco, iKhokha, or PayFast        │
  * │ studio       │ At least one of: Yoco, iKhokha, or PayFast        │
+ * │ lifetime-free│ PayShap, or any of Yoco, iKhokha, PayFast         │
  * └──────────────────────────────────────────────────────────────────┘
  *
  * HOW TO ADD TO SetupChecklist
@@ -29,10 +30,11 @@
  *
  * MARK COMPLETE LOGIC
  * ────────────────────
- * The gate reads live tenant columns and checks plan-appropriate completion
- * via hasCompletedPaymentSetup() from planConfig. When complete it
- * auto-writes payment_setup_complete=true to app_settings so the parent
- * checklist can count it as a gate.
+ * The gate reads which gateways are configured from the
+ * get_payment_setup_status RPC (booleans only) and checks plan-appropriate
+ * completion via hasCompletedPaymentSetup() from planConfig. It keeps
+ * payment_setup_complete in app_settings in step with that result, so the
+ * parent checklist can count it as a gate.
  *
  * NOTE: paynow_number is intentionally excluded from the query and gate
  * logic. PayNow is not a book-a-glow payment method.
@@ -48,6 +50,7 @@ import {
   getPlanPaymentFocus,
   getPlanLabel,
   hasCompletedPaymentSetup,
+  PAYMENT_SETUP_STATUS_KEY,
   isYocoPlan,
   isLifetimeFree,
 } from '@/lib/planConfig';
@@ -57,41 +60,30 @@ interface Props {
   onNavigate?: (section: string) => void;
 }
 
-/** Minimal tenant payment fields — only what we need for gate evaluation */
-interface TenantPaymentFields {
-  plan: string | null;
-  is_lifetime_free: boolean | null;
-  payshap_account_number: string | null;
-  yoco_secret_key_live: string | null;
-  yoco_secret_key_test: string | null;
-  payfast_merchant_id: string | null;
-  ikhokha_merchant_id: string | null;
-}
-
-function useTenantPaymentFields(tenantId: string | null) {
-  return useQuery<TenantPaymentFields | null>({
-    queryKey: ['tenant-payment-fields', tenantId],
+/**
+ * Which payment gateways the tenant has configured, as booleans. The browser
+ * cannot read the tenants payment columns (and should not see keys), so this
+ * comes from the get_payment_setup_status RPC, which checks each gateway
+ * where it is actually configured. paynow is intentionally not part of it.
+ */
+function usePaymentSetupStatus(tenantId: string | null) {
+  return useQuery({
+    queryKey: [PAYMENT_SETUP_STATUS_KEY, tenantId],
     enabled: !!tenantId,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('tenants')
-        .select(
-          // paynow_number intentionally excluded — not a book-a-glow payment method
-          'plan, is_lifetime_free, payshap_account_number, yoco_secret_key_live, yoco_secret_key_test, payfast_merchant_id , ikhokha_merchant_id'
-        )
-        .eq('id', tenantId!)
-        .maybeSingle();
-
+      const { data, error } = await supabase.rpc('get_payment_setup_status', {
+        p_tenant_id: tenantId!,
+      });
       if (error) throw error;
-      return data ?? null;
+      return data?.[0] ?? null;
     },
   });
 }
 
 export function SetupChecklistPaymentGate({ onNavigate }: Props) {
   const { tenantId } = useTenant();
-  const { data: tenant, isLoading } = useTenantPaymentFields(tenantId);
+  const { data: tenant, isLoading } = usePaymentSetupStatus(tenantId);
   const upsertSetting = useUpsertAppSetting();
   const queryClient = useQueryClient();
 
@@ -103,11 +95,10 @@ export function SetupChecklistPaymentGate({ onNavigate }: Props) {
   const done = !isLoading && !!tenant && hasCompletedPaymentSetup({
     plan,
     is_lifetime_free: tenant.is_lifetime_free,
-    payshap_account_number: tenant.payshap_account_number,
-    yoco_secret_key_live: tenant.yoco_secret_key_live,
-    yoco_secret_key_test: tenant.yoco_secret_key_test,
-    payfast_merchant_id: tenant.payfast_merchant_id,
-    ikhokha_merchant_id: tenant.ikhokha_merchant_id,
+    hasPayShap: tenant.has_payshap,
+    hasYoco: tenant.has_yoco,
+    hasIkhokha: tenant.has_ikhokha,
+    hasPayfast: tenant.has_payfast,
   });
 
   // Keep the checklist flag aligned in both directions with live payment configuration.
@@ -122,30 +113,18 @@ export function SetupChecklistPaymentGate({ onNavigate }: Props) {
 
   if (isLoading) return null;
 
-  const yocoPlan = isYocoPlan(plan) && !lifetimeFree;
-
-  // Sub-items shown when gate is incomplete
-  const subItems = yocoPlan
-    ? [
-        {
-          label: 'Yoco secret key',
-          done: !!(tenant?.yoco_secret_key_live?.trim() || tenant?.yoco_secret_key_test?.trim()),
-        },
-        {
-          label: 'iKhokha merchant ID',
-          done: !!tenant?.ikhokha_merchant_id?.trim(),
-        },
-        {
-          label: 'PayFast merchant ID',
-          done: !!tenant?.payfast_merchant_id?.trim(),
-        },
-      ]
-    : [
-        {
-          label: 'PayShap registered number',
-          done: !!tenant?.payshap_account_number?.trim(),
-        },
-      ];
+  // Sub-items shown when gate is incomplete: any one of them completes it
+  // (see hasCompletedPaymentSetup). Lifetime-free tenants on a card plan may
+  // use PayShap or a card gateway.
+  const payshapItem = { label: 'PayShap registered number', done: !!tenant?.has_payshap };
+  const cardItems = [
+    { label: 'Yoco secret key', done: !!tenant?.has_yoco },
+    { label: 'iKhokha app ID and key', done: !!tenant?.has_ikhokha },
+    { label: 'PayFast live keys', done: !!tenant?.has_payfast },
+  ];
+  const subItems = isYocoPlan(plan)
+    ? (lifetimeFree ? [payshapItem, ...cardItems] : cardItems)
+    : [payshapItem];
 
   return (
     <li

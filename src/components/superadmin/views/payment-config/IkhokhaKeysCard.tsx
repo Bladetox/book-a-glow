@@ -22,18 +22,15 @@ async function fetchSettings(): Promise<Record<string, string>> {
   return out;
 }
 
-async function upsertSetting(key: string, value: string) {
-  const { error } = await supabase
-    .from("app_settings")
-    .upsert({ tenant_id: PLATFORM_TENANT_ID, key, value }, { onConflict: "tenant_id,key" });
-  if (error) throw error;
-}
-
 // ─── iKhokha API Keys — platform-level credentials used by the billing ─────
 // engine when platform_billing_config.provider = 'ikhokha'.
+// The app key is saved through the save-ikhokha-keys function, which stores
+// it encrypted; app_settings only holds a "vault:configured" marker, so the
+// saved key is never loaded back into the browser.
 export default function IkhokhaKeysCard() {
   const [appId,   setAppId]   = useState("");
   const [appKey,  setAppKey]  = useState("");
+  const [keySaved, setKeySaved] = useState(false);
   const [mode,    setMode]    = useState<Mode>("live");
   const [showKey, setShowKey] = useState(false);
   const [status,  setStatus]  = useState<Status>("idle");
@@ -45,7 +42,7 @@ export default function IkhokhaKeysCard() {
     try {
       const s = await fetchSettings();
       if (s[KEY_APP_ID])  setAppId(s[KEY_APP_ID]);
-      if (s[KEY_APP_KEY]) setAppKey(s[KEY_APP_KEY]);
+      setKeySaved(!!s[KEY_APP_KEY]);
       if (s[KEY_MODE] === "test" || s[KEY_MODE] === "live") setMode(s[KEY_MODE] as Mode);
     } catch {
       // non-fatal
@@ -57,18 +54,23 @@ export default function IkhokhaKeysCard() {
   useEffect(() => { load(); }, [load]);
 
   const saveKeys = async () => {
-    if (!appId.trim() || !appKey.trim()) {
+    if (!appId.trim() || (!appKey.trim() && !keySaved)) {
       setStatus("error"); setErr("Both App ID and App Key are required.");
       return;
     }
     setStatus("loading"); setErr("");
     try {
-      await Promise.all([
-        upsertSetting(KEY_APP_ID, appId.trim()),
-        upsertSetting(KEY_APP_KEY, appKey.trim()),
-        upsertSetting(KEY_MODE, mode),
-        upsertSetting(KEY_ENABLED, "true"),
-      ]);
+      const { data, error } = await supabase.functions.invoke("save-ikhokha-keys", {
+        body: {
+          app_id: appId.trim(),
+          app_key: appKey.trim(),
+          mode,
+          tenant_id: PLATFORM_TENANT_ID,
+        },
+      });
+      if (error || !data?.success) throw new Error(data?.error ?? error?.message ?? "Failed to save keys.");
+      setAppKey("");
+      setKeySaved(true);
       setStatus("done");
     } catch (e) {
       setStatus("error");
@@ -125,7 +127,7 @@ export default function IkhokhaKeysCard() {
                   type={showKey ? "text" : "password"}
                   value={appKey}
                   onChange={e => { setAppKey(e.target.value); setStatus("idle"); }}
-                  placeholder="App secret key…"
+                  placeholder={keySaved ? "Saved (leave blank to keep the current key)" : "App secret key…"}
                   className="w-full bg-white/[0.04] border border-white/[0.07] rounded-xl px-3 py-2.5 pr-10 text-sm text-white/70 placeholder-white/15 outline-none focus:border-[rgba(0,200,83,0.3)] transition-colors font-mono"
                 />
                 <button
@@ -139,6 +141,9 @@ export default function IkhokhaKeysCard() {
               </div>
               {appKey && !showKey && (
                 <p className="text-[10px] text-white/20 font-mono mt-0.5">{maskKey(appKey)}</p>
+              )}
+              {keySaved && !appKey && (
+                <p className="text-[10px] text-white/20 mt-0.5">A key is saved and stored encrypted.</p>
               )}
             </div>
 
@@ -161,8 +166,9 @@ export default function IkhokhaKeysCard() {
             >
               <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-white/20" />
               <span>
-                Keys are stored in <span className="font-mono text-white/45">app_settings</span> under
-                tenant&nbsp;<span className="font-mono text-white/45">platform</span>. Callback URL used by the
+                The App ID is stored in <span className="font-mono text-white/45">app_settings</span> under
+                tenant&nbsp;<span className="font-mono text-white/45">platform</span>; the App Key is stored
+                encrypted. Callback URL used by the
                 billing engine is <span className="font-mono text-white/45">/functions/v1/platform-billing-webhook</span>.
               </span>
             </div>

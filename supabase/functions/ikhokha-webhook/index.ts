@@ -98,20 +98,19 @@ Deno.serve(async (req) => {
     const tenantId = appIdRow.tenant_id;
 
     // ── 2. Fetch app_key for signature verification ─────────────────────────
-    const { data: appKeyRow } = await supabase
-      .from("app_settings")
-      .select("value")
-      .eq("tenant_id", tenantId)
-      .eq("key", "ikhokha_app_key")
-      .maybeSingle();
+    // Stored encrypted by save-ikhokha-keys; read only via get_tenant_secret.
+    const { data: appKey, error: appKeyErr } = await supabase.rpc("get_tenant_secret", {
+      p_tenant_id: tenantId,
+      p_key:       "ikhokha_app_key",
+    });
 
-    if (!appKeyRow?.value) {
-      console.error(`[ikhokha-webhook] No app_key for tenant=${tenantId}`);
+    if (appKeyErr || typeof appKey !== "string" || appKey.trim() === "") {
+      console.error(`[ikhokha-webhook] No app_key for tenant=${tenantId}`, appKeyErr ?? "");
       return new Response(JSON.stringify({ error: "Configuration error" }), { status: 500 });
     }
 
     // ── 3. Verify HMAC-SHA256 signature ────────────────────────────────────
-    const valid = await verifyIkSign(appKeyRow.value, CALLBACK_PATH, rawBody, ikSign);
+    const valid = await verifyIkSign(appKey, CALLBACK_PATH, rawBody, ikSign);
     if (!valid) {
       console.error(`[ikhokha-webhook] Signature mismatch tenant=${tenantId}`);
       return new Response(JSON.stringify({ error: "Invalid signature" }), { status: 403 });

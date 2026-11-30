@@ -630,12 +630,19 @@ Deno.serve(async (req) => {
         .from("app_settings")
         .select("key,value")
         .eq("tenant_id", "platform")
-        .in("key", ["ikhokha_app_id", "ikhokha_app_key", "ikhokha_mode"]);
+        .in("key", ["ikhokha_app_id", "ikhokha_mode"]);
       if (error) throw error;
       const c: Record<string, string> = {};
       for (const row of data ?? []) c[row.key] = row.value;
+      // The app key is stored encrypted (save-ikhokha-keys) and read only via
+      // get_tenant_secret; app_settings holds just a vault:configured marker.
+      const { data: appKeySecret, error: appKeyErr } = await db.rpc("get_tenant_secret", {
+        p_tenant_id: "platform",
+        p_key: "ikhokha_app_key",
+      });
+      if (appKeyErr) throw appKeyErr;
       ikAppId = c.ikhokha_app_id;
-      ikAppKey = c.ikhokha_app_key;
+      ikAppKey = typeof appKeySecret === "string" ? appKeySecret.trim() : "";
       ikMode = (c.ikhokha_mode ?? "live") as "live" | "test";
       if (!ikAppId || !ikAppKey) return json({ error: "Platform iKhokha credentials not configured" }, 503);
     }

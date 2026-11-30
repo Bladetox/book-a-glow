@@ -20,7 +20,8 @@ import {
 } from "@/components/admin/AdminSharedUI";
 import IntegrationsGuidePanel from "@/components/admin/IntegrationsGuidePanel";
 import IkhokhaCard from './IkhokhaCard';
-import { isYocoPlan } from "@/lib/planConfig";
+import { useQueryClient } from "@tanstack/react-query";
+import { isYocoPlan, PAYMENT_SETUP_STATUS_KEY } from "@/lib/planConfig";
 
 const MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
 
@@ -341,9 +342,11 @@ interface PayfastCardProps {
   settings: Record<string, string>;
   onSaved: () => void;
   payshapEnabled: boolean;
+  tenantId: string;
 }
 
-const PayfastCard = ({ settings, onSaved, payshapEnabled }: PayfastCardProps) => {
+const PayfastCard = ({ settings, onSaved, payshapEnabled, tenantId }: PayfastCardProps) => {
+  const queryClient = useQueryClient();
   const payfastMode = (settings.payfast_mode as "live" | "sandbox" | undefined) ?? null;
   const anyConfigured = !!settings.payfast_merchant_id || !!settings.payfast_merchant_key;
 
@@ -408,12 +411,19 @@ const PayfastCard = ({ settings, onSaved, payshapEnabled }: PayfastCardProps) =>
       if (!result.success) throw new Error(result.error ?? "Save failed");
 
       // ── Checklist Gate 4: mark payment setup complete ──
-      await supabase
-        .from("app_settings")
-        .upsert(
-          { tenant_id: (await supabase.auth.getSession()).data.session?.user.id, key: "payment_setup_complete", value: "true" },
-          { onConflict: "tenant_id,key" }
-        );
+      // Only live keys let clients pay (sandbox is for the tenant's own
+      // testing), matching get_payment_setup_status / the checklist gate.
+      if (draft.mode === "live") {
+        const { error: setupErr } = await supabase
+          .from("app_settings")
+          .upsert(
+            { tenant_id: tenantId, key: "payment_setup_complete", value: "true" },
+            { onConflict: "tenant_id,key" }
+          );
+        if (setupErr) console.error("Failed to mark payment setup complete:", setupErr);
+      }
+      queryClient.invalidateQueries({ queryKey: [PAYMENT_SETUP_STATUS_KEY, tenantId] });
+      queryClient.invalidateQueries({ queryKey: ["setup-checklist", tenantId] });
 
       toast.success("PayFast credentials saved.");
       onSaved();
@@ -1272,6 +1282,7 @@ const AdminIntegrations = () => {
                   settings={settings}
                   onSaved={refetch}
                   payshapEnabled={payshapEnabled}
+                  tenantId={tenantId}
                 />
 
                 <IkhokhaCard

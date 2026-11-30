@@ -2429,11 +2429,6 @@ export type Database = {
           next_billing_date: string | null
           notification_preferences: Json
           owner_id: string | null
-          payfast_enabled: boolean
-          payfast_merchant_id: string | null
-          payfast_merchant_key: string | null
-          payfast_mode: string
-          payfast_passphrase: string | null
           paynow_enabled: boolean | null
           paynow_number: string | null
           payshap_account_number: string | null
@@ -2486,11 +2481,6 @@ export type Database = {
           next_billing_date?: string | null
           notification_preferences?: Json
           owner_id?: string | null
-          payfast_enabled?: boolean
-          payfast_merchant_id?: string | null
-          payfast_merchant_key?: string | null
-          payfast_mode?: string
-          payfast_passphrase?: string | null
           paynow_enabled?: boolean | null
           paynow_number?: string | null
           payshap_account_number?: string | null
@@ -2543,11 +2533,6 @@ export type Database = {
           next_billing_date?: string | null
           notification_preferences?: Json
           owner_id?: string | null
-          payfast_enabled?: boolean
-          payfast_merchant_id?: string | null
-          payfast_merchant_key?: string | null
-          payfast_mode?: string
-          payfast_passphrase?: string | null
           paynow_enabled?: boolean | null
           paynow_number?: string | null
           payshap_account_number?: string | null
@@ -3310,6 +3295,17 @@ export type Database = {
           no_show_rate: number
           total_bookings: number
           total_lost_revenue: number
+        }[]
+      }
+      get_payment_setup_status: {
+        Args: { p_tenant_id: string }
+        Returns: {
+          has_ikhokha: boolean
+          has_payfast: boolean
+          has_payshap: boolean
+          has_yoco: boolean
+          is_lifetime_free: boolean
+          plan: string
         }[]
       }
       get_peak_time_analysis: {
