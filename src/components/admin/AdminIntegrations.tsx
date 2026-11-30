@@ -380,6 +380,10 @@ const PayfastCard = ({ settings, onSaved, payshapEnabled }: PayfastCardProps) =>
       toast.error("Merchant Key is required.");
       return;
     }
+    if (draft.mode === "live" && !draft.passphrase.trim() && !settings.payfast_passphrase) {
+      toast.error("A passphrase is required for live payments. Set one in your PayFast dashboard first.");
+      return;
+    }
     setSaving(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -533,6 +537,10 @@ const PayfastCard = ({ settings, onSaved, payshapEnabled }: PayfastCardProps) =>
                         <option value="sandbox">Sandbox (testing)</option>
                         <option value="live">Live (real payments)</option>
                       </select>
+                      <p className="text-[10px] text-white/25 leading-relaxed">
+                        Clients see PayFast at checkout only in Live mode. In Sandbox mode it
+                        is shown only to you and your admins while signed in, for testing.
+                      </p>
                     </div>
 
                     <Field
@@ -561,7 +569,7 @@ const PayfastCard = ({ settings, onSaved, payshapEnabled }: PayfastCardProps) =>
                     />
 
                     <Field
-                      label="Passphrase (optional but recommended)"
+                      label="Passphrase (required for live payments)"
                       fieldKey="passphrase"
                       placeholder="My secret passphrase"
                       type="password"
@@ -570,7 +578,7 @@ const PayfastCard = ({ settings, onSaved, payshapEnabled }: PayfastCardProps) =>
                       editing={editing}
                       onChange={(_, v) => setDraft((p) => ({ ...p, passphrase: v }))}
                       hint="Set in PayFast dashboard > Settings > Security > Passphrase"
-                      tooltip="A passphrase adds an extra layer to signature verification. Set it in PayFast first, then enter the same value here."
+                      tooltip="The passphrase protects payment confirmations from being forged, so live payments need one. Set it in PayFast first, then enter the same value here. Leave blank to keep the one already saved."
                     />
 
                     <div className="flex items-center justify-end gap-3 pt-1">

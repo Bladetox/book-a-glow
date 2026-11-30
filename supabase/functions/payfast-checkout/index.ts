@@ -1,43 +1,47 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Deno's built-in WebCrypto has no MD5; the std crypto module adds it.
+import { crypto as stdCrypto } from "https://deno.land/std@0.177.0/crypto/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// PHP urlencode(), which PayFast's signature is defined with: spaces become
+// "+", and every character except A-Z a-z 0-9 _ . - is percent-encoded in
+// upper-case hex (encodeURIComponent leaves ! ' ( ) * ~ alone).
+function phpUrlencode(value: string): string {
+  return encodeURIComponent(value)
+    .replace(/[!'()*~]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())
+    .replace(/%20/g, "+");
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
-// PayFast signature generation
-// Algorithm:
-//   1. Collect all fields as key=value pairs (excluding 'signature' itself)
-//   2. Remove any fields with empty string values
-//   3. Sort alphabetically by key
-//   4. URL-encode values using standard form encoding
-//   5. Join as key1=val1&key2=val2&...
-//   6. If passphrase is set, append &passphrase=ENCODED_PASSPHRASE
-//   7. MD5 hash the resulting string
+// PayFast checkout-form signature (developers.payfast.co.za, "Create security
+// signature"):
+//   1. Non-blank fields as key=value pairs, values trimmed and urlencoded,
+//      IN THE ORDER OF PayFast's attribute list (not alphabetical: that is
+//      the API signature format), joined with "&"
+//   2. If a passphrase is set, append &passphrase=ENCODED_PASSPHRASE
+//   3. MD5 the string
+// `data` must therefore be built in PayFast's documented field order.
 // ─────────────────────────────────────────────────────────────────────────────
 async function generatePayfastSignature(
   data: Record<string, string>,
   passphrase: string | null
 ): Promise<string> {
-  // Step 1-4: filter empty, sort, encode
-  const filtered = Object.entries(data)
-    .filter(([key, val]) => key !== "signature" && val !== "" && val !== null && val !== undefined)
-    .sort(([a], [b]) => a.localeCompare(b));
-
-  // Step 5: build query string
-  let paramString = filtered
-    .map(([key, val]) => `${key}=${encodeURIComponent(val).replace(/%20/g, "+")}`)
+  let paramString = Object.entries(data)
+    .filter(([key, val]) => key !== "signature" && (val ?? "").trim() !== "")
+    .map(([key, val]) => `${key}=${phpUrlencode(val.trim())}`)
     .join("&");
 
-  // Step 6: append passphrase if set
   if (passphrase && passphrase.trim() !== "") {
-    paramString += `&passphrase=${encodeURIComponent(passphrase.trim()).replace(/%20/g, "+")}`;
+    paramString += `&passphrase=${phpUrlencode(passphrase.trim())}`;
   }
 
-  // Step 7: MD5 hash
+  // Step 3: MD5 hash
   const msgBuffer = new TextEncoder().encode(paramString);
-  const hashBuffer = await crypto.subtle.digest("MD5", msgBuffer);
+  const hashBuffer = await stdCrypto.subtle.digest("MD5", msgBuffer);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
   const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -54,6 +58,52 @@ function resolveTenantBaseUrl(tenantId: string, customDomain: string | null): st
     return domain.startsWith("http") ? domain : `https://${domain}`;
   }
   return `https://${tenantId}.nextslot.co.za`;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tenant PayFast config: plain settings in app_settings (written by
+// save-payfast-keys), merchant key + passphrase encrypted and read via the
+// get_tenant_secret RPC. The legacy tenants.payfast_* columns are not used.
+// ─────────────────────────────────────────────────────────────────────────────
+interface PayfastConfig {
+  enabled:     boolean;
+  mode:        "live" | "sandbox" | null;
+  merchantId:  string | null;
+  merchantKey: string | null;
+  passphrase:  string | null;
+}
+
+async function loadPayfastConfig(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  tenantId: string
+): Promise<PayfastConfig> {
+  const { data: rows, error } = await supabase
+    .from("app_settings")
+    .select("key, value")
+    .eq("tenant_id", tenantId)
+    .in("key", ["payfast_enabled", "payfast_mode", "payfast_merchant_id"]);
+  if (error) throw error;
+
+  const cfg: Record<string, string> = {};
+  for (const row of rows ?? []) cfg[row.key] = row.value;
+
+  const secret = async (key: string): Promise<string | null> => {
+    const { data, error: secretErr } = await supabase.rpc("get_tenant_secret", {
+      p_tenant_id: tenantId,
+      p_key:       key,
+    });
+    if (secretErr) throw secretErr;
+    return typeof data === "string" && data.trim() !== "" ? data : null;
+  };
+
+  return {
+    enabled:     cfg.payfast_enabled === "true",
+    mode:        cfg.payfast_mode === "live" ? "live" : cfg.payfast_mode === "sandbox" ? "sandbox" : null,
+    merchantId:  cfg.payfast_merchant_id?.trim() || null,
+    merchantKey: await secret("payfast_merchant_key"),
+    passphrase:  await secret("payfast_passphrase"),
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -82,9 +132,10 @@ Deno.serve(async (req) => {
 
     // ── Parse request body ──────────────────────────────────────────────────
     const body = await req.json();
+    // tenant_slug is still accepted from older clients but ignored: the
+    // tenant always comes from the booking row.
     const {
       booking_id,
-      tenant_slug,
       payment_type = "deposit",
     } = body;
 
@@ -105,11 +156,7 @@ Deno.serve(async (req) => {
     // ── Load booking ────────────────────────────────────────────────────────
     const { data: booking, error: bookingErr } = await supabase
       .from("bookings")
-      .select(
-        "id, deposit_amount, deposit_paid, balance_due, total_amount, " +
-        "client_id, tenant_id, client_name, client_email, guest_name, guest_email, " +
-        "final_payment_paid"
-      )
+      .select("id, deposit_amount, deposit_paid, balance_due, total_amount, client_id, tenant_id, client_name, client_email, guest_name, guest_email, final_payment_paid")
       .eq("id", booking_id)
       .single();
 
@@ -213,10 +260,7 @@ Deno.serve(async (req) => {
     // ── Load tenant PayFast config ───────────────────────────────────────────
     const { data: tenantRow, error: tenantErr } = await supabase
       .from("tenants")
-      .select(
-        "id, payfast_merchant_id, payfast_merchant_key, payfast_passphrase, " +
-        "payfast_mode, payfast_enabled, custom_domain"
-      )
+      .select("id, owner_id, custom_domain")
       .eq("id", booking.tenant_id)
       .single();
 
@@ -227,21 +271,44 @@ Deno.serve(async (req) => {
       );
     }
 
-    if (!tenantRow.payfast_enabled) {
+    const payfast = await loadPayfastConfig(supabase, booking.tenant_id);
+
+    if (!payfast.mode || !payfast.merchantId || !payfast.merchantKey) {
+      return new Response(
+        JSON.stringify({ error: "PayFast credentials not configured for this tenant" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Clients can only pay through live PayFast, which save-payfast-keys
+    // enables once live keys and a passphrase are saved. Sandbox checkouts
+    // are for the tenant's own testing: only its owner or admins may start one.
+    let payfastAllowed = false;
+    if (payfast.mode === "live") {
+      payfastAllowed = payfast.enabled && !!payfast.passphrase;
+    } else if (authedUserId) {
+      if (tenantRow.owner_id === authedUserId) {
+        payfastAllowed = true;
+      } else {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("tenant_id, role")
+          .eq("id", authedUserId)
+          .maybeSingle();
+        payfastAllowed =
+          profile?.tenant_id === booking.tenant_id &&
+          ["owner", "admin"].includes(profile?.role ?? "");
+      }
+    }
+
+    if (!payfastAllowed) {
       return new Response(
         JSON.stringify({ error: "PayFast is not enabled for this tenant" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    if (!tenantRow.payfast_merchant_id || !tenantRow.payfast_merchant_key) {
-      return new Response(
-        JSON.stringify({ error: "PayFast credentials not configured for this tenant" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const isLive      = tenantRow.payfast_mode === "live";
+    const isLive      = payfast.mode === "live";
     const payfastUrl  = isLive
       ? "https://www.payfast.co.za/eng/process"
       : "https://sandbox.payfast.co.za/eng/process";
@@ -254,7 +321,6 @@ Deno.serve(async (req) => {
     );
 
     // ── Build return / cancel / notify URLs ──────────────────────────────────
-    const slug         = tenant_slug || booking.tenant_id;
     const tenantBase   = resolveTenantBaseUrl(tenantRow.id, tenantRow.custom_domain);
     const edgeBase     = `${supabaseUrl}/functions/v1`;
 
@@ -262,15 +328,19 @@ Deno.serve(async (req) => {
       payment_type === "balance" ? "final" :
       payment_type === "full"    ? "full"  : "deposit";
 
-    const returnUrl = `${tenantBase}/payment-success?payment=success&booking_id=${booking_id}&tenant=${slug}&type=${paymentLabel}`;
-    const cancelUrl = `${tenantBase}/payment-success?payment=cancelled&tenant=${slug}`;
+    const returnParams = new URLSearchParams({
+      payment: "success", booking_id: booking.id, tenant: booking.tenant_id, type: paymentLabel,
+    });
+    const cancelParams = new URLSearchParams({ payment: "cancelled", tenant: booking.tenant_id });
+    const returnUrl = `${tenantBase}/payment-success?${returnParams.toString()}`;
+    const cancelUrl = `${tenantBase}/payment-success?${cancelParams.toString()}`;
     // notify_url must be the public PayFast ITN edge function — no JWT
     const notifyUrl = `${edgeBase}/payfast-itn`;
 
     // ── Resolve client name / email ──────────────────────────────────────────
     const clientName  = (booking.client_name  || booking.guest_name  || "").trim();
     const clientEmail = (booking.client_email || booking.guest_email || "").trim();
-    const nameParts   = clientName.split(" ");
+    const nameParts   = clientName.split(/\s+/);
     const nameFirst   = nameParts[0]  || "";
     const nameLast    = nameParts.slice(1).join(" ") || "";
 
@@ -281,39 +351,42 @@ Deno.serve(async (req) => {
     const mPaymentId   = `${shortId}-${payment_type}-${Date.now()}`;
 
     // ── Build PayFast field map ──────────────────────────────────────────────
-    // Fields must be strings; empty fields must be excluded from signature
+    // Keys MUST stay in PayFast's documented attribute order (merchant,
+    // customer, transaction, custom fields): the signature is computed over
+    // them in this order.
     const fields: Record<string, string> = {
-      // Merchant
-      merchant_id:   tenantRow.payfast_merchant_id,
-      merchant_key:  tenantRow.payfast_merchant_key,
-      // Redirects
+      // Merchant details
+      merchant_id:   payfast.merchantId,
+      merchant_key:  payfast.merchantKey,
       return_url:    returnUrl,
       cancel_url:    cancelUrl,
       notify_url:    notifyUrl,
-      // Transaction
+      // Customer details
+      name_first:    nameFirst,
+      name_last:     nameLast,
+      email_address: clientEmail,
+      // Transaction details
       m_payment_id:  mPaymentId,
       amount:        amountStr,
       item_name:     `Booking ${booking_id.slice(0, 8)}`,
       item_description: `${payment_type.charAt(0).toUpperCase() + payment_type.slice(1)} payment`,
-      // Customer
-      name_first:    nameFirst,
-      name_last:     nameLast,
-      email_address: clientEmail,
       // Custom data echoed back in ITN
       custom_str1:   booking_id,
       custom_str2:   payment_type,
       custom_str3:   booking.tenant_id,
     };
 
-    // Remove empty-string fields before signing
+    // Post exactly what is signed: trimmed values, blank fields dropped.
     const fieldsForSig = Object.fromEntries(
-      Object.entries(fields).filter(([, v]) => v !== "")
+      Object.entries(fields)
+        .map(([k, v]) => [k, (v ?? "").trim()])
+        .filter(([, v]) => v !== "")
     );
 
     // ── Generate signature ───────────────────────────────────────────────────
     const signature = await generatePayfastSignature(
       fieldsForSig,
-      tenantRow.payfast_passphrase || null
+      payfast.passphrase
     );
 
     // Add signature to the fields that will be posted

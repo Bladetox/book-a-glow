@@ -66,7 +66,11 @@ Deno.serve(async (req) => {
       mode?:        "live" | "sandbox";
     } = body;
 
-    if (!merchant_id || !merchant_key) {
+    const merchantId  = String(merchant_id ?? "").trim();
+    const merchantKey = String(merchant_key ?? "").trim();
+    const newPassphrase = String(passphrase ?? "").trim();
+
+    if (!merchantId || !merchantKey) {
       return new Response(
         JSON.stringify({ success: false, error: "merchant_id and merchant_key are required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -80,14 +84,56 @@ Deno.serve(async (req) => {
       );
     }
 
-    // ── Upsert each setting ───────────────────────────────────────────────
+    // Live payments need a passphrase: without one, PayFast's payment
+    // notifications (ITNs) can be forged, so payfast-itn refuses them. An
+    // empty passphrase keeps the one already saved.
+    if (mode === "live" && !newPassphrase) {
+      const { data: hasPassphrase, error: existsErr } = await supabase.rpc("tenant_secret_exists", {
+        p_tenant_id: tenantId,
+        p_key:       "payfast_passphrase",
+      });
+      if (existsErr) throw existsErr;
+      if (!hasPassphrase) {
+        return new Response(
+          JSON.stringify({
+            success: false,
+            error: "A passphrase is required for live payments. Set one in your PayFast dashboard (Settings > Security) and enter the same value here.",
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
+    // ── Store the merchant key + passphrase encrypted ─────────────────────
+    // Read back only by payfast-checkout / payfast-itn via get_tenant_secret.
+    const secrets: [string, string][] = [["payfast_merchant_key", merchantKey]];
+    if (newPassphrase) secrets.push(["payfast_passphrase", newPassphrase]);
+    for (const [key, value] of secrets) {
+      const { error: secretErr } = await supabase.rpc("upsert_tenant_secret", {
+        p_tenant_id: tenantId,
+        p_key:       key,
+        p_value:     value,
+      });
+      if (secretErr) {
+        console.error(`save-payfast-keys secret write failed for ${key}:`, secretErr);
+        return new Response(
+          JSON.stringify({ success: false, error: "Failed to save settings" }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
+    // ── Upsert plain settings + markers ───────────────────────────────────
+    // payfast_enabled is the only PayFast key guests can read: it tells the
+    // booking page to offer PayFast, which happens only in live mode.
     const upserts: { tenant_id: string; key: string; value: string }[] = [
-      { tenant_id: tenantId, key: "payfast_merchant_id",  value: merchant_id  },
-      { tenant_id: tenantId, key: "payfast_merchant_key", value: merchant_key },
-      { tenant_id: tenantId, key: "payfast_mode",         value: mode         },
+      { tenant_id: tenantId, key: "payfast_merchant_id",  value: merchantId          },
+      { tenant_id: tenantId, key: "payfast_merchant_key", value: "vault:configured"  },
+      { tenant_id: tenantId, key: "payfast_mode",         value: mode                },
+      { tenant_id: tenantId, key: "payfast_enabled",      value: mode === "live" ? "true" : "false" },
     ];
-    if (passphrase) {
-      upserts.push({ tenant_id: tenantId, key: "payfast_passphrase", value: passphrase });
+    if (newPassphrase) {
+      upserts.push({ tenant_id: tenantId, key: "payfast_passphrase", value: "vault:configured" });
     }
 
     const { error: upsertErr } = await supabase

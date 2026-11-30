@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// Deno's built-in WebCrypto has no MD5; the std crypto module adds it.
+import { crypto as stdCrypto } from "https://deno.land/std@0.177.0/crypto/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,12 +9,16 @@ const corsHeaders = {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PayFast valid source IP ranges (as published by PayFast)
-// https://developers.payfast.co.za/docs#security
-// These must be checked on every ITN to prevent spoofing
+// https://developers.payfast.co.za/docs#ports-ips
+// These must be checked on every ITN to prevent spoofing. The header-based
+// IP is only a first filter; the server confirmation below is authoritative.
 // ─────────────────────────────────────────────────────────────────────────────
 const PAYFAST_VALID_IPS = [
   "197.97.145.144/28",
   "41.74.179.192/27",
+  "102.216.36.0/28",
+  "102.216.36.128/28",
+  "144.126.193.139/32",
 ];
 
 // Expand CIDR ranges to individual IPs for comparison
@@ -40,39 +46,112 @@ function isValidPayfastIp(ip: string): boolean {
   return PAYFAST_VALID_IPS.some((cidr) => isIpInCidr(ip, cidr));
 }
 
+// PHP urlencode(), which PayFast's signature is defined with: spaces become
+// "+", and every character except A-Z a-z 0-9 _ . - is percent-encoded in
+// upper-case hex (encodeURIComponent leaves ! ' ( ) * ~ alone).
+function phpUrlencode(value: string): string {
+  return encodeURIComponent(value)
+    .replace(/[!'()*~]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())
+    .replace(/%20/g, "+");
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
-// Rebuild the PayFast signature from ITN data for verification
-// Same algorithm used in payfast-checkout:
-//   filter empty + signature field → sort alphabetically → encode → join
-//   → append passphrase → MD5
+// Verify the ITN signature (developers.payfast.co.za, "Confirm payment"):
+// the param string is every posted field IN THE ORDER RECEIVED, up to the
+// signature field, empty values included, each value urlencoded; then
+// &passphrase=... is appended and the string is MD5'd.
 // ─────────────────────────────────────────────────────────────────────────────
 async function verifyPayfastSignature(
-  data: Record<string, string>,
+  paramString: string,
+  signature: string,
   passphrase: string | null
 ): Promise<boolean> {
   try {
-    const filtered = Object.entries(data)
-      .filter(([key, val]) => key !== "signature" && val !== "" && val !== null && val !== undefined)
-      .sort(([a], [b]) => a.localeCompare(b));
-
-    let paramString = filtered
-      .map(([key, val]) => `${key}=${encodeURIComponent(val).replace(/%20/g, "+")}`)
-      .join("&");
-
-    if (passphrase && passphrase.trim() !== "") {
-      paramString += `&passphrase=${encodeURIComponent(passphrase.trim()).replace(/%20/g, "+")}`;
+    let signed = paramString;
+    if (passphrase && passphrase !== "") {
+      signed += `&passphrase=${phpUrlencode(passphrase)}`;
     }
 
-    const msgBuffer  = new TextEncoder().encode(paramString);
-    const hashBuffer = await crypto.subtle.digest("MD5", msgBuffer);
+    const msgBuffer  = new TextEncoder().encode(signed);
+    const hashBuffer = await stdCrypto.subtle.digest("MD5", msgBuffer);
     const hashArray  = Array.from(new Uint8Array(hashBuffer));
     const computed   = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
-    return computed === data["signature"];
+    return signature !== "" && computed === signature;
   } catch (err) {
     console.error("[payfast-itn] verifyPayfastSignature error:", err);
     return false;
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PayFast's 4th security check: post the same param string back to PayFast,
+// which answers "VALID" only for a notification it really sent.
+// "error" means PayFast could not be reached: the caller answers non-200 so
+// PayFast retries the notification later instead of it being lost.
+// ─────────────────────────────────────────────────────────────────────────────
+async function confirmWithPayfast(
+  paramString: string,
+  sandbox: boolean
+): Promise<"valid" | "invalid" | "error"> {
+  const host = sandbox ? "sandbox.payfast.co.za" : "www.payfast.co.za";
+  try {
+    const res = await fetch(`https://${host}/eng/query/validate`, {
+      method:  "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body:    paramString,
+    });
+    const text = (await res.text()).trim();
+    if (!res.ok) {
+      console.error(`[payfast-itn] PayFast validate returned HTTP ${res.status}`);
+      return "error";
+    }
+    return text === "VALID" ? "valid" : "invalid";
+  } catch (err) {
+    console.error("[payfast-itn] PayFast validate request failed:", err);
+    return "error";
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tenant PayFast config: plain settings in app_settings (written by
+// save-payfast-keys), merchant key + passphrase encrypted and read via the
+// get_tenant_secret RPC. The legacy tenants.payfast_* columns are not used.
+// ─────────────────────────────────────────────────────────────────────────────
+interface PayfastConfig {
+  enabled:     boolean;
+  mode:        "live" | "sandbox" | null;
+  merchantId:  string | null;
+  passphrase:  string | null;
+}
+
+async function loadPayfastConfig(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  tenantId: string
+): Promise<PayfastConfig> {
+  const { data: rows, error } = await supabase
+    .from("app_settings")
+    .select("key, value")
+    .eq("tenant_id", tenantId)
+    .in("key", ["payfast_enabled", "payfast_mode", "payfast_merchant_id"]);
+  if (error) throw error;
+
+  const cfg: Record<string, string> = {};
+  for (const row of rows ?? []) cfg[row.key] = row.value;
+
+  const { data: passphrase, error: secretErr } = await supabase.rpc("get_tenant_secret", {
+    p_tenant_id: tenantId,
+    p_key:       "payfast_passphrase",
+  });
+  if (secretErr) throw secretErr;
+
+  return {
+    enabled:    cfg.payfast_enabled === "true",
+    mode:       cfg.payfast_mode === "live" ? "live" : cfg.payfast_mode === "sandbox" ? "sandbox" : null,
+    merchantId: cfg.payfast_merchant_id?.trim() || null,
+    passphrase: typeof passphrase === "string" && passphrase.trim() !== "" ? passphrase : null,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -140,14 +219,26 @@ Deno.serve(async (req) => {
   }
 
   // ── Parse application/x-www-form-urlencoded ─────────────────────────────
+  // paramString keeps the fields in the order PayFast sent them, up to the
+  // signature, re-encoded the way PayFast signs them (see verifyPayfastSignature).
   const itnData: Record<string, string> = {};
-  for (const pair of bodyText.split("&")) {
-    const idx = pair.indexOf("=");
-    if (idx === -1) continue;
-    const key = decodeURIComponent(pair.slice(0, idx).replace(/\+/g, " "));
-    const val = decodeURIComponent(pair.slice(idx + 1).replace(/\+/g, " "));
-    itnData[key] = val;
+  const paramParts: string[] = [];
+  let reachedSignature = false;
+  try {
+    for (const pair of bodyText.split("&")) {
+      const idx = pair.indexOf("=");
+      if (idx === -1) continue;
+      const key = decodeURIComponent(pair.slice(0, idx).replace(/\+/g, " "));
+      const val = decodeURIComponent(pair.slice(idx + 1).replace(/\+/g, " "));
+      itnData[key] = val;
+      if (key === "signature") reachedSignature = true;
+      else if (!reachedSignature) paramParts.push(`${key}=${phpUrlencode(val)}`);
+    }
+  } catch (err) {
+    console.error("[payfast-itn] Malformed ITN body:", err);
+    return new Response("Bad Request", { status: 400 });
   }
+  const paramString = paramParts.join("&");
 
   console.log("[payfast-itn] Received ITN for m_payment_id:", itnData["m_payment_id"]);
   console.log("[payfast-itn] payment_status:", itnData["payment_status"]);
@@ -187,15 +278,32 @@ Deno.serve(async (req) => {
     return new Response("OK", { status: 200 });
   }
 
-  // ── Load tenant PayFast credentials for signature verification ───────────
-  const { data: tenantRow, error: tenantErr } = await supabase
-    .from("tenants")
-    .select("payfast_passphrase, payfast_mode")
-    .eq("id", resolvedTenantId)
-    .single();
+  if (!["deposit", "balance", "full"].includes(paymentType)) {
+    console.error("[payfast-itn] Ignoring ITN with unknown payment type:", paymentType);
+    return new Response("OK", { status: 200 });
+  }
 
-  if (tenantErr || !tenantRow) {
-    console.error("[payfast-itn] Could not load tenant for id:", resolvedTenantId);
+  // ── Load tenant PayFast config for signature verification ────────────────
+  let payfast: PayfastConfig;
+  try {
+    payfast = await loadPayfastConfig(supabase, resolvedTenantId);
+  } catch (err) {
+    console.error("[payfast-itn] Could not load PayFast config for tenant:", resolvedTenantId, err);
+    return new Response("OK", { status: 200 });
+  }
+
+  // A tenant that has not set up PayFast cannot receive PayFast payments, so
+  // its ITNs are ignored outright (without this, any booking could be marked
+  // paid with a self-signed ITN).
+  if (!payfast.mode || !payfast.merchantId) {
+    console.error("[payfast-itn] Ignoring ITN: PayFast is not configured for tenant", resolvedTenantId);
+    return new Response("OK", { status: 200 });
+  }
+
+  // Live payments must be signed with the tenant's passphrase; without one
+  // the MD5 signature can be computed by anyone.
+  if (payfast.mode === "live" && (!payfast.enabled || !payfast.passphrase)) {
+    console.error("[payfast-itn] Ignoring ITN: live PayFast is not fully configured for tenant", resolvedTenantId);
     return new Response("OK", { status: 200 });
   }
 
@@ -205,7 +313,7 @@ Deno.serve(async (req) => {
     req.headers.get("x-real-ip") ||
     "unknown";
 
-  const isSandbox = tenantRow.payfast_mode === "sandbox";
+  const isSandbox = payfast.mode === "sandbox";
 
   if (!isSandbox && !isValidPayfastIp(sourceIp)) {
     console.error(
@@ -229,8 +337,9 @@ Deno.serve(async (req) => {
 
   // ── SECURITY CHECK 2: Verify MD5 signature ──────────────────────────────
   const signatureValid = await verifyPayfastSignature(
-    itnData,
-    tenantRow.payfast_passphrase || null
+    paramString,
+    itnData["signature"] ?? "",
+    payfast.passphrase
   );
 
   if (!signatureValid) {
@@ -252,6 +361,66 @@ Deno.serve(async (req) => {
   }
 
   console.log("[payfast-itn] Signature verified for booking:", resolvedBookingId);
+
+  // ── SECURITY CHECK 2b: Tenant's own merchant + our own checkout ─────────
+  // The ITN must name the tenant's merchant account and carry the
+  // m_payment_id that payfast-checkout stored on this booking for this
+  // payment type. This runs before any booking change, including the
+  // FAILED/CANCELLED release below.
+  if ((itnData["merchant_id"] ?? "").trim() !== payfast.merchantId) {
+    console.error(
+      `[payfast-itn] SECURITY FAIL: merchant_id does not match tenant ${resolvedTenantId}`
+    );
+    return new Response("OK", { status: 200 });
+  }
+
+  const { data: refRow, error: refErr } = await supabase
+    .from("bookings")
+    .select("tenant_id, payfast_m_payment_id, payfast_final_m_payment_id")
+    .eq("id", resolvedBookingId)
+    .maybeSingle();
+
+  const expectedRef = paymentType === "deposit"
+    ? refRow?.payfast_m_payment_id
+    : refRow?.payfast_final_m_payment_id;
+
+  if (refErr || !refRow || refRow.tenant_id !== resolvedTenantId || !mPaymentId || expectedRef !== mPaymentId) {
+    console.error(
+      `[payfast-itn] ITN does not match the checkout stored on booking ${resolvedBookingId} ` +
+      `(m_payment_id=${mPaymentId}, type=${paymentType})`
+    );
+    // A verified live ITN for an older checkout of the same booking (e.g. the
+    // client opened checkout twice) is real money: keep it for manual review
+    // instead of dropping it. Sandbox ITNs are not trustworthy enough for that.
+    if (!isSandbox && paymentStatus === "COMPLETE" && refRow && refRow.tenant_id === resolvedTenantId) {
+      const { error: staleEventError } = await supabase.from("stale_payment_webhook_events").insert({
+        tenant_id: resolvedTenantId,
+        booking_id: resolvedBookingId,
+        gateway: "payfast",
+        payment_type: paymentType,
+        checkout_reference: mPaymentId,
+        transaction_reference: itnData["pf_payment_id"] || mPaymentId,
+        amount: parseFloat(amountGross) || 0,
+        event_payload: itnData,
+        review_status: "needs_review",
+      });
+      if (staleEventError) console.error("[payfast-itn] Failed to record unmatched ITN for review:", staleEventError);
+    }
+    return new Response("OK", { status: 200 });
+  }
+
+  // ── SECURITY CHECK 2c: Confirm with PayFast's server ────────────────────
+  const confirmation = await confirmWithPayfast(paramString, isSandbox);
+  if (confirmation === "error") {
+    // Non-200 makes PayFast resend the ITN later instead of it being lost.
+    return new Response("PayFast confirmation unavailable", { status: 503 });
+  }
+  if (confirmation !== "valid") {
+    console.error(
+      `[payfast-itn] SECURITY FAIL: PayFast did not confirm ITN for booking ${resolvedBookingId}`
+    );
+    return new Response("OK", { status: 200 });
+  }
 
   // ── SECURITY CHECK 3: Verify payment_status is COMPLETE ─────────────────
   if (paymentStatus !== "COMPLETE") {
@@ -287,10 +456,7 @@ Deno.serve(async (req) => {
   // ── Load full booking for amount verification and post-payment updates ───
   const { data: booking, error: bookingErr } = await supabase
     .from("bookings")
-    .select(
-      "id, client_id, tenant_id, status, deposit_amount, deposit_paid, " +
-      "total_amount, balance_due, final_payment_paid"
-    )
+    .select("id, client_id, tenant_id, status, deposit_amount, deposit_paid, total_amount, balance_due, final_payment_paid")
     .eq("id", resolvedBookingId)
     .single();
 

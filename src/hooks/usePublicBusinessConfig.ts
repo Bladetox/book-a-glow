@@ -4,6 +4,7 @@ import { parseVideoFlagValue } from "@/hooks/useVideoConsultationsEnabled";
 import { supabase } from "@/integrations/supabase/client";
 import { usePublicTenant } from "@/contexts/PublicTenantContext";
 import { parseSplashBackground } from "@/lib/splash-background";
+import { resolvePayfastMode } from "@/lib/payfast";
 
 export const defaultReferralOptions = [
   "TikTok",
@@ -63,7 +64,7 @@ export interface PublicBusinessConfig {
   // Payment gateway flags
   /** Whether this tenant uses PayShap as their payment method */
   payshapEnabled: boolean;
-  /** PayFast mode if enabled, null otherwise */
+  /** PayFast checkout to offer: live once enabled, sandbox for the tenant's own admins, else null */
   payfastMode: "live" | "sandbox" | null;
   /** Whether this tenant uses iKhokha as their payment method */
   ikhokhaEnabled: boolean;
@@ -195,10 +196,7 @@ export function usePublicBusinessConfig(): PublicBusinessConfig & { loading: boo
 
   // Derive payment gateway flags from the already-fetched app_settings map
   const payshapEnabled = s.payshap_enabled === "true";
-  const payfastMode: "live" | "sandbox" | null =
-    s.payfast_mode === "live" || s.payfast_mode === "sandbox"
-      ? (s.payfast_mode as "live" | "sandbox")
-      : null;
+  const payfastMode = resolvePayfastMode(s);
   const ikhokhaEnabled = s.ikhokha_enabled === "true";
 
   return {
