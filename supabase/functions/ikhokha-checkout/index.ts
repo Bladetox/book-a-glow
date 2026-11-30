@@ -2,15 +2,18 @@
  * ikhokha-checkout
  * Creates an iKhokha paylink for a booking deposit, balance, or full payment.
  *
+ * Callable by guests (anon key) and signed-in users; auth is optional, as in
+ * yoco-checkout. The booking UUID, scoped to the tenant, is the implicit auth.
+ *
  * Request body:
  *   tenant_id      string   – tenant slug (e.g. "juststart")
  *   booking_id     string   – UUID of the booking row
  *   payment_type   string   – "deposit" | "balance" | "full"
- *   amount_cents   number   – amount in ZAR cents (e.g. 15000 = R150.00)
- *   description    string   – shown on iKhokha checkout page
- *   return_url     string   – success redirect URL
- *   failure_url    string   – failure redirect URL
- *   cancel_url     string   – cancel redirect URL (optional, defaults to return_url)
+ *   description    string   – shown on iKhokha checkout page (optional)
+ *
+ * The amount is read from the booking row and the redirect URLs are built
+ * from the tenant record. amount_cents, return_url, failure_url and
+ * cancel_url are ignored if sent.
  *
  * Returns:
  *   { success: true, paylink_url: string, paylink_id: string, transaction_id: string }
@@ -69,24 +72,29 @@ serve(async (req) => {
   }
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("Missing Authorization header");
-
     const supabaseUrl        = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabaseAnonKey    = Deno.env.get("SUPABASE_ANON_KEY")!;
 
-    // ── 1. Verify caller is authenticated ─────────────────────────────────
-    const userClient = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const {
-      data: { user },
-      error: authError,
-    } = await userClient.auth.getUser();
-    if (authError || !user) throw new Error("Unauthorized");
+    // ── 1. Optional auth (mirrors yoco-checkout / payfast-checkout) ───────
+    // The public booking page calls this as a guest with the anon key as
+    // bearer, so there is no user. Guests use the unguessable booking UUID
+    // (scoped to the tenant below) as implicit auth; a signed-in user is
+    // only used for the ownership check in step 3.
+    const authHeader = req.headers.get("Authorization");
+    let authedUserId: string | null = null;
+    if (authHeader) {
+      const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: { user } } = await userClient.auth.getUser();
+      if (user) authedUserId = user.id;
+    }
 
     // ── 2. Parse & validate input ──────────────────────────────────────────
+    // amount_cents, return_url, failure_url and cancel_url are still accepted
+    // from older clients but ignored: the amount comes from the booking row
+    // and the redirect URLs from the tenant record (step 5).
     const body = await req.json();
     const {
       tenant_id,
@@ -94,26 +102,16 @@ serve(async (req) => {
       payment_type = "deposit",
       amount_cents,
       description,
-      return_url,
-      failure_url,
-      cancel_url,
     } = body as {
-      tenant_id:    string;
-      booking_id:   string;
-      payment_type: "deposit" | "balance" | "full";
-      amount_cents: number;
-      description:  string;
-      return_url:   string;
-      failure_url:  string;
-      cancel_url?:  string;
+      tenant_id:     string;
+      booking_id:    string;
+      payment_type:  "deposit" | "balance" | "full";
+      amount_cents?: number;
+      description?:  string;
     };
 
     if (!tenant_id)                    throw new Error("tenant_id is required");
     if (!booking_id)                   throw new Error("booking_id is required");
-    if (!amount_cents || amount_cents <= 0)
-                                       throw new Error("amount_cents must be > 0");
-    if (!return_url)                   throw new Error("return_url is required");
-    if (!failure_url)                  throw new Error("failure_url is required");
     if (!["deposit", "balance", "full"].includes(payment_type))
                                        throw new Error("payment_type must be deposit | balance | full");
 
@@ -123,7 +121,7 @@ serve(async (req) => {
     // Never trust amount_cents supplied by the browser.
     const { data: booking, error: bookingError } = await adminClient
       .from("bookings")
-      .select("id, tenant_id, total_amount, deposit_amount, balance_due, deposit_paid, final_payment_paid")
+      .select("id, tenant_id, client_id, total_amount, deposit_amount, balance_due, deposit_paid, final_payment_paid")
       .eq("id", booking_id)
       .eq("tenant_id", tenant_id)
       .maybeSingle();
@@ -149,7 +147,7 @@ serve(async (req) => {
     if (!Number.isFinite(expectedAmountCents) || expectedAmountCents <= 0) {
       throw new Error("The calculated payment amount is invalid");
     }
-    if (Number(amount_cents) !== expectedAmountCents) {
+    if (amount_cents != null && Number(amount_cents) !== expectedAmountCents) {
       console.warn("[ikhokha-checkout] ignoring client amount that differs from booking amount", {
         booking_id,
         requested_amount_cents: amount_cents,
@@ -158,19 +156,29 @@ serve(async (req) => {
     }
     const checkoutAmountCents = expectedAmountCents;
 
-    // ── 3. Verify caller owns this tenant ──────────────────────────────────
-    const { data: tenant, error: tenantError } = await adminClient
+    const { data: tenantRow, error: tenantError } = await adminClient
       .from("tenants")
-      .select("id")
+      .select("id, owner_id, custom_domain, subdomain")
       .eq("id", tenant_id)
-      .eq("owner_id", user.id)
       .maybeSingle();
 
-    const tenantOwned = !tenantError && tenant;
-    const uuidFallback = tenant_id === user.id;
+    if (tenantError) throw tenantError;
+    if (!tenantRow) throw new Error("Tenant not found");
 
-    if (!tenantOwned && !uuidFallback) {
-      throw new Error("Forbidden: you do not own this tenant");
+    // ── 3. Ownership check, only when a user is signed in ──────────────────
+    // A signed-in caller must be the booking's client or the tenant owner
+    // (admin-initiated checkout; tenant_id === user id is the legacy
+    // UUID-keyed tenant). Balance requests are admin-initiated and skip the
+    // client check, as in yoco-checkout.
+    if (
+      payment_type !== "balance" &&
+      authedUserId &&
+      booking.client_id &&
+      booking.client_id !== authedUserId &&
+      tenantRow.owner_id !== authedUserId &&
+      tenant_id !== authedUserId
+    ) {
+      throw new Error("Not your booking");
     }
 
     // ── 4. Fetch iKhokha credentials using tenant slug ─────────────────────
@@ -196,8 +204,40 @@ serve(async (req) => {
       throw new Error("This business requires full payment at booking");
     }
 
-    // ── 5. Derive webhook callback URL ─────────────────────────────────────
+    // ── 5. Derive webhook callback + redirect URLs ─────────────────────────
     const callbackUrl = `${supabaseUrl}/functions/v1/ikhokha-webhook`;
+
+    // Redirects come from the tenant record, never from the request body, so
+    // an anonymous caller cannot point a booking's stored paylink at another
+    // site (same rule as yoco-checkout).
+    const customDomain = String(tenantRow.custom_domain ?? "").trim();
+    let tenantOrigin: string;
+    if (customDomain) {
+      const domainUrl = new URL(
+        customDomain.includes("://") ? customDomain : `https://${customDomain}`,
+      );
+      if (domainUrl.protocol !== "https:" || !domainUrl.hostname) {
+        throw new Error("Tenant custom domain must be a valid HTTPS domain");
+      }
+      tenantOrigin = domainUrl.origin;
+    } else {
+      const tenantSubdomain = String(tenantRow.subdomain ?? tenant_id).trim();
+      if (!tenantSubdomain || !/^[a-z0-9-]+$/i.test(tenantSubdomain)) {
+        throw new Error("Tenant subdomain is invalid");
+      }
+      tenantOrigin = `https://${tenantSubdomain}.nextslot.co.za`;
+    }
+
+    const resultUrl = (payment: "success" | "failed" | "cancelled") => {
+      const params = new URLSearchParams({ payment, booking_id, tenant: tenant_id });
+      if (payment === "success") {
+        params.set("type", payment_type === "balance" ? "final" : payment_type);
+      }
+      return `${tenantOrigin}/payment-success?${params.toString()}`;
+    };
+    const successUrl = resultUrl("success");
+    const failureUrl = resultUrl("failed");
+    const cancelUrl  = resultUrl("cancelled");
 
     // ── 6. Build externalTransactionID ────────────────────────────────────
     const externalTransactionID = `${booking_id}-${payment_type}-${Date.now()}`;
@@ -207,15 +247,15 @@ serve(async (req) => {
       entityID:             appId,
       amount:               checkoutAmountCents,
       currency:             "ZAR",
-      requesterUrl:         return_url,
+      requesterUrl:         successUrl,
       mode,
       description:          description ?? "Booking payment",
       externalTransactionID,
       urls: {
         callbackUrl,
-        successPageUrl: return_url,
-        failurePageUrl: failure_url,
-        cancelUrl:      cancel_url ?? return_url,
+        successPageUrl: successUrl,
+        failurePageUrl: failureUrl,
+        cancelUrl,
       },
     };
 
@@ -286,7 +326,7 @@ serve(async (req) => {
 
     // Do not send a booking confirmation when a paylink is merely created.
     // The verified success callback sends the confirmation after payment.
-    
+
     return new Response(
       JSON.stringify({
         success:        true,
