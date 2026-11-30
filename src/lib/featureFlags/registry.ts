@@ -36,6 +36,7 @@ export const FEATURE_REGISTRY = [
   { key: "loyalty_module", plan: "professional", status: "partial", wired: "ui", label: "Loyalty Tracker", desc: "Sidebar item gated; the DB trigger writes tracker rows for all tenants." },
   { key: "consistency_pricing", plan: "professional", status: "partial", wired: "none", label: "Consistency Pricing", desc: "Pricing path reads its own config; enforcement of this flag is not yet traced." },
   { key: "ai_insights", plan: "professional", status: "partial", wired: "ui", label: "Nexty Business Insights", desc: "SQL analytics (not LLM). Sidebar entry gated; dashboard KPI queries remain." },
+  { key: "analytics_tab", plan: "professional", status: "live", wired: "backend", label: "Analytics", desc: "Analytics tab: charts for money, time, clients, lost revenue, services and booking-link visits. Off shows a locked preview. The visit-stats RPC checks this flag server-side (analytics_tab_enabled). Visit tracking runs for every tenant." },
   { key: "custom_domain", plan: "professional", status: "unwired", wired: "none", label: "Custom Domain", desc: "register-custom-domain deployed but never invoked; flag has no reader." },
   { key: "stock_module", plan: "operations", status: "partial", wired: "ui", label: "Stock Management", desc: "Gates the Stock view in admin; route-level enforcement not tested." },
   { key: "stock_barcode_scan", plan: "operations", status: "live", wired: "ui", label: "Stock Barcode Scan", desc: "Scan modal in inventory. Default on; off only when set to false." },

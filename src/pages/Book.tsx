@@ -19,6 +19,14 @@ import { useBrandFont } from "@/hooks/useBrandFont";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { isAnswered } from "@/lib/consultationSections";
+import { trackBookingPageEvent, type BookingPageEvent } from "@/lib/bookingPageTracking";
+
+// Analytics: the event recorded when a guest moves on from each step.
+const STEP_EVENTS: Record<number, BookingPageEvent> = {
+  0: "service_selected",
+  1: "time_selected",
+  2: "details_completed",
+};
 
 const stepVariants = {
   enter: (direction: number) => ({
@@ -98,6 +106,11 @@ const Index = () => {
 
   useTenantHead({ name: config.name, logoUrl: config.logoUrl, loading: config.loading });
 
+  // Analytics: one anonymous visit per browser tab (deduplicated server-side).
+  useEffect(() => {
+    if (tenantId) trackBookingPageEvent(tenantId, "visit");
+  }, [tenantId]);
+
   // Video call services use their own schedule (see scope doc section 4.3).
   const scheduleMode: ScheduleMode = selectionScheduleMode(
     booking.selectedTreatments.map((id) => treatments.find((t) => t.id === id)?.isVideoConsultation ?? false),
@@ -144,9 +157,13 @@ const Index = () => {
       return;
     }
     if (!canProceed()) return;
+    const stepEvent = STEP_EVENTS[step];
+    if (stepEvent) {
+      trackBookingPageEvent(tenantId, stepEvent, step === 0 ? { serviceIds: booking.selectedTreatments } : {});
+    }
     setDirection(1);
     nextStep();
-  }, [step, hasMissingRequiredQuestions, canProceed, nextStep]);
+  }, [step, hasMissingRequiredQuestions, canProceed, nextStep, tenantId, booking.selectedTreatments]);
 
   const handlePrev = useCallback(() => {
     if (step === 0) return;

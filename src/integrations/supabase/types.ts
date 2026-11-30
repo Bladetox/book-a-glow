@@ -388,6 +388,58 @@ export type Database = {
           },
         ]
       }
+      booking_page_events: {
+        Row: {
+          event: string
+          id: number
+          occurred_at: string
+          service_ids: string[] | null
+          source: string
+          tenant_id: string
+          visit_id: string
+        }
+        Insert: {
+          event: string
+          id?: never
+          occurred_at?: string
+          service_ids?: string[] | null
+          source: string
+          tenant_id: string
+          visit_id: string
+        }
+        Update: {
+          event?: string
+          id?: never
+          occurred_at?: string
+          service_ids?: string[] | null
+          source?: string
+          tenant_id?: string
+          visit_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_page_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "public_tenant_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "booking_page_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "sa_platform_billing_overview"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "booking_page_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookings: {
         Row: {
           balance_due: number
@@ -2845,6 +2897,7 @@ export type Database = {
           success: boolean
         }[]
       }
+      analytics_tab_enabled: { Args: { p_tenant_id: string }; Returns: boolean }
       apply_platform_billing_lifecycle: { Args: never; Returns: undefined }
       booking_schedule_type: {
         Args: { p_service_ids: string[] }
@@ -3161,6 +3214,11 @@ export type Database = {
           date_str: string
         }[]
       }
+      get_booking_page_stats: {
+        Args: { p_end: string; p_start: string; p_tenant_id: string }
+        Returns: Json
+      }
+      get_booking_page_teaser: { Args: { p_tenant_id: string }; Returns: Json }
       get_callout_fuel_summary: {
         Args: { p_end: string; p_start: string; p_tenant_id: string }
         Returns: {
@@ -3679,6 +3737,16 @@ export type Database = {
       tenant_secret_exists: {
         Args: { p_key: string; p_tenant_id: string }
         Returns: boolean
+      }
+      track_booking_page_event: {
+        Args: {
+          p_event: string
+          p_service_ids?: string[]
+          p_source?: string
+          p_tenant_id: string
+          p_visit_id: string
+        }
+        Returns: undefined
       }
       track_feature_usage: {
         Args: {

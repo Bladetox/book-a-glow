@@ -3,6 +3,7 @@ import { usePublicServices } from "@/hooks/usePublicServices";
 import { usePublicTerms } from "@/hooks/usePublicTerms";
 import { usePublicBusinessConfig } from "@/hooks/usePublicBusinessConfig";
 import { usePublicTenant } from "@/contexts/PublicTenantContext";
+import { trackBookingPageEvent } from "@/lib/bookingPageTracking";
 import { useSuggestedAddons } from "@/hooks/useSuggestedAddons";
 import { useConsistencyQuote } from "@/hooks/useConsistencyQuote";
 import { supabase } from "@/integrations/supabase/client";
@@ -467,6 +468,7 @@ const ReviewStep = ({
     }
     const bookingId: string = bookingRow.booking_id;
     setPendingBookingId(bookingId);
+    trackBookingPageEvent(tenantId, "booking_submitted", { serviceIds: booking.selectedTreatments });
 
     if (config.payshapEnabled) {
       await claimPayshapPayment(bookingId, tenantId, payshapIntent);

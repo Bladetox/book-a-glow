@@ -8,7 +8,7 @@ const EXPECTED_KEYS = [
   "pwa_prompt", "call_out", "consultations", "yoco_payments", "ikhokha_payments",
   "payfast_payments", "google_calendar_sync", "review_generation", "blocked_clients",
   "suggested_addons", "special_occasions", "client_alerts", "loyalty_module",
-  "consistency_pricing", "ai_insights", "custom_domain", "stock_module",
+  "consistency_pricing", "ai_insights", "analytics_tab", "custom_domain", "stock_module",
   "stock_barcode_scan", "stock_alerts",
   "video_consultations",
 ] as const;

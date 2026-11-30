@@ -112,6 +112,7 @@ const Privacy = () => (
 
         <Section title="Cookies and Tracking">
           <p style={bodyText}>We use cookies and similar tracking technologies to improve your experience on our platform. You can control cookie settings through your browser. Essential cookies required for the platform to function cannot be disabled. By continuing to use our platform, you consent to our use of cookies as described in this policy.</p>
+          <p style={bodyText}>On business booking pages we record anonymous usage statistics so the business can see how many people opened its booking link, where they came from (for example Instagram or WhatsApp) and which booking steps they reached. These statistics use a random visit identifier that is stored only in your browser tab and is not linked to your name, contact details, IP address or booking. They are kept for up to 13 months.</p>
         </Section>
 
         <Section title="Direct Marketing">
