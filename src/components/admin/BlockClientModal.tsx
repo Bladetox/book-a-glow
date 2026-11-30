@@ -45,7 +45,6 @@ const BlockClientModal = ({
         phone:     clientPhone?.replace(/\s/g, "") || null,
         address:   clientAddress || null,
         reason:    reason.trim() || null,
-        blocked_by: "admin",
       });
       if (error) throw error;
       toast.success(`${clientName || "Client"} has been blocked`);

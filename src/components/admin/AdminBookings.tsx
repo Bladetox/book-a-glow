@@ -25,6 +25,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSupabaseBookings, useUpdateBookingStatus, useRescheduleBooking, useUpdateBookingFields, useDeleteBooking, BookingRow } from "@/hooks/useSupabaseBookings";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { useTenant } from "@/contexts/TenantContext";
 import { toast } from "sonner";
 import { buildWhatsAppMessage, waLink } from "@/lib/whatsapp";
@@ -609,7 +610,7 @@ const AdminBookings = ({ initialClient, onClearClient }: AdminBookingsProps) => 
     const isCallOut = original?.isCallOut ?? false;
 
     try {
-      const updates: Record<string, unknown> = {
+      const updates: TablesUpdate<"bookings"> = {
         notes:        editDraft.notes,
         client_notes: editDraft.clientNotes,
         staff_notes:  editDraft.staffNotes,

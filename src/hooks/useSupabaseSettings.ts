@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 
 // ─── Keys the admin UI is allowed to read from app_settings ──────────────────
 // NOTE: Secret values (passwords, api keys) are masked in the UI after saving.
@@ -150,9 +151,11 @@ export function useUpdateTenant() {
 
   return useMutation({
     mutationFn: async (updates: Record<string, unknown>) => {
+      // Every key in SAFE_UPDATE_KEYS is a tenants column, so the filtered
+      // object is a valid tenants update.
       const safeUpdates = Object.fromEntries(
         Object.entries(updates).filter(([key]) => SAFE_UPDATE_KEYS.has(key))
-      );
+      ) as TablesUpdate<"tenants">;
       if (Object.keys(safeUpdates).length === 0) return;
       const { error } = await supabase
         .from("tenants")

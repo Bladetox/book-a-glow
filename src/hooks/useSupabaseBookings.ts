@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
-import type { Tables } from "@/integrations/supabase/types";
+import type { Tables, TablesUpdate } from "@/integrations/supabase/types";
 
 export interface BookingRow {
   id: string;
@@ -346,7 +346,7 @@ export function useUpdateBookingFields() {
       updates,
     }: {
       bookingId: string;
-      updates: Record<string, unknown>;
+      updates: TablesUpdate<"bookings">;
     }) => {
       const { error } = await supabase
         .from("bookings")

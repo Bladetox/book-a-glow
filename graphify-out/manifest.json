@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/AdminBookings.tsx": {
-    "mtime": 1796038494.118447,
-    "seen": 1796040224.996545,
-    "ast_hash": "38d7c0aa4439e5b6092f86d39ffb0861",
+    "mtime": 1796040676.336299,
+    "seen": 1796040679.0874188,
+    "ast_hash": "e6c503f88aeff32f1d3ec4c1e32aa993",
     "semantic_hash": ""
   },
   "src/components/admin/AdminCalendar.tsx": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "src/components/admin/BlockClientModal.tsx": {
-    "mtime": 1796038494.1195579,
-    "seen": 1796040224.9965804,
-    "ast_hash": "7580e668b0a092c0343891df7e910c06",
+    "mtime": 1796040676.336299,
+    "seen": 1796040679.087451,
+    "ast_hash": "f1185cb0307df945f7f0e6974d9e00e7",
     "semantic_hash": ""
   },
   "src/components/admin/BusinessHealthSection.tsx": {
@@ -1098,9 +1098,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useSupabaseBookings.ts": {
-    "mtime": 1796038494.1265705,
-    "seen": 1796040224.9967277,
-    "ast_hash": "7717653dce12e9ab583e73c0cbdfc124",
+    "mtime": 1796040676.336299,
+    "seen": 1796040679.0875974,
+    "ast_hash": "2b978ab1ab5d28d1a8e41ae03bb2080e",
     "semantic_hash": ""
   },
   "src/hooks/useSupabaseDashboard.ts": {
@@ -1116,9 +1116,9 @@
     "semantic_hash": ""
   },
   "src/hooks/useSupabaseSettings.ts": {
-    "mtime": 1796038494.1265705,
-    "seen": 1796040224.9967303,
-    "ast_hash": "c95b193253c8e81c9a7ceb52e9b255f9",
+    "mtime": 1796040676.336299,
+    "seen": 1796040679.0876002,
+    "ast_hash": "b46863d0385b940794694e47e46f413c",
     "semantic_hash": ""
   },
   "src/hooks/useTenantHead.ts": {
@@ -1530,9 +1530,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/ikhokha-checkout/index.ts": {
-    "mtime": 1796038494.1316307,
-    "seen": 1796040224.9968345,
-    "ast_hash": "3822a85f6921801182b03ae3ffadfd7f",
+    "mtime": 1796040676.292049,
+    "seen": 1796040679.0876884,
+    "ast_hash": "016f45f9fca2c05f7caa4b9df1a7f831",
     "semantic_hash": ""
   },
   "supabase/functions/ikhokha-webhook/index.ts": {
@@ -3939,6 +3939,12 @@
     "mtime": 1796039809.2040179,
     "seen": 1796040224.9971454,
     "ast_hash": "86b6a9802354bf7a7cf624cd21ebeb6f",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261130120942_allow_public_read_ikhokha_enabled.sql": {
+    "mtime": 1796040676.292049,
+    "seen": 1796040679.0880232,
+    "ast_hash": "37e5bc0aabaa7990990c0e64f6d0eec2",
     "semantic_hash": ""
   },
   "package-lock.json": {
