@@ -1,17 +1,17 @@
 # Graph Report - book-a-glow  (2026-11-30)
 
 ## Corpus Check
-- 622 files · ~424,495 words
+- 623 files · ~424,890 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 17 file(s) not represented in the graph (top: .css 7, (none) 2, .example 1)
 
 ## Summary
-- 3320 nodes · 6647 edges · 337 communities (158 shown, 179 thin omitted)
+- 3321 nodes · 6653 edges · 338 communities (158 shown, 180 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 45 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e92788ed`
+- Built from commit: `0c7211cf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -67,7 +67,7 @@
 - StockScanModal.tsx
 - Resources.tsx
 - toast.tsx
-- SAUsers.tsx
+- types.ts
 - vitest
 - AdminConsultations.tsx
 - booking_items
@@ -176,11 +176,11 @@
 - 20261029202959_restore_call_out_fee.sql
 - TenantContext.tsx
 - ikhokha-webhook/index.ts
-- ConsultationFormBuilder.tsx
-- AdminConsistencyPricing.tsx
+- TenantContext.tsx
+- SABroadcast.tsx
 - 20260403214318_platform_events_and_mrr_engine.sql
 - vite-env.d.ts
-- SATroubleshoot.tsx
+- SASystemHealth.tsx
 - @radix-ui/react-select@^2.2.5
 - use-admin-viewport.ts
 - Pricing.tsx
@@ -237,7 +237,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (337 total, 179 thin omitted)
+## Communities (338 total, 180 thin omitted)
 
 ### Community 0 - "AdminSidebar.tsx"
 Cohesion: 0.08
@@ -325,7 +325,7 @@ Nodes (27): allBookings, AvailabilityContent(), BookingsContent(), Consultations
 
 ### Community 21 - "AdminSettings.tsx"
 Cohesion: 0.11
-Nodes (26): AdminSettings(), Collapsible(), DEPOSIT_PRESETS, isAcquisitionChannel(), LEAD_TIME_PRESETS, MAX_DAYS_PRESETS, MIN_NOTICE_PRESETS, OVERRUN_PRESETS (+18 more)
+Nodes (27): AdminSettings(), Collapsible(), DEPOSIT_PRESETS, isAcquisitionChannel(), LEAD_TIME_PRESETS, MAX_DAYS_PRESETS, MIN_NOTICE_PRESETS, OVERRUN_PRESETS (+19 more)
 
 ### Community 22 - "SuperAdminShell.tsx"
 Cohesion: 0.13
@@ -443,9 +443,9 @@ Nodes (12): Resources, Article, articles, categories, Category, CategoryChip(), 
 Cohesion: 0.35
 Nodes (9): Toast, ToastAction, ToastClose, ToastDescription, ToastTitle, toastVariants, ToastViewport, Toaster() (+1 more)
 
-### Community 51 - "SAUsers.tsx"
-Cohesion: 0.32
-Nodes (7): AppRole, EditRoleModal(), GlassCard(), Profile, ROLES, SAUsers(), TenantMap
+### Community 51 - "types.ts"
+Cohesion: 0.12
+Nodes (17): AppRole, EditRoleModal(), GlassCard(), Profile, ROLES, SAUsers(), TenantMap, CompositeTypes (+9 more)
 
 ### Community 52 - "vitest"
 Cohesion: 0.15
@@ -640,16 +640,16 @@ Cohesion: 0.18
 Nodes (13): Props, SetupChecklistPaymentGate(), TenantPaymentFields, useTenantPaymentFields(), getPlanLabel(), getPlanPaymentFocus(), hasCompletedPaymentSetup(), isLifetimeFree() (+5 more)
 
 ### Community 100 - "AdminSharedUI.tsx"
-Cohesion: 0.11
-Nodes (25): sonner@^1.7.4, sonner, AdminBlockedClients(), BlockedClientRow, AdminIconButtonProps, AdminPageHeader(), EmptyState(), PaymentTag() (+17 more)
+Cohesion: 0.08
+Nodes (40): AdminConsistencyPricing(), daysAgo(), GuestStatusRow, NumberField(), ProgramRow, ProgramServiceRow, ServiceRow, UnavailableService (+32 more)
 
 ### Community 101 - "SetupChecklist.tsx"
 Cohesion: 0.18
 Nodes (13): ChecklistCelebration(), fireConfetti(), loadConfetti(), Props, GATE_ITEMS, GateItem, GateRow(), GateRowProps (+5 more)
 
 ### Community 103 - "SATroubleshoot.tsx"
-Cohesion: 0.09
-Nodes (28): ACTION_COLOR, ACTION_ICON, AuditLog, fmtDate(), SAAuditLog(), ENV_INFO, GlassCard(), NOTIF_LABELS (+20 more)
+Cohesion: 0.08
+Nodes (29): ACTION_COLOR, ACTION_ICON, AuditLog, fmtDate(), SAAuditLog(), ENV_INFO, GlassCard(), NOTIF_LABELS (+21 more)
 
 ### Community 104 - "ClientAlertsModal.tsx"
 Cohesion: 0.14
@@ -768,8 +768,8 @@ Cohesion: 0.67
 Nodes (3): buildSignature(), corsHeaders, jsStringEscape()
 
 ### Community 137 - "lucide-react"
-Cohesion: 0.08
-Nodes (28): lucide-react, AdminLogin(), AdminLoginProps, getTenantSlugFromUrl(), View, Props, tiers, TrialExpiredPaywall() (+20 more)
+Cohesion: 0.11
+Nodes (16): lucide-react, AdminLogin(), AdminLoginProps, getTenantSlugFromUrl(), View, Props, tiers, TrialExpiredPaywall() (+8 more)
 
 ### Community 138 - "20260307083447_009_add_tenant_id_to_missing_tables.sql"
 Cohesion: 0.17
@@ -828,24 +828,24 @@ Cohesion: 0.33
 Nodes (4): public.booking_callout_fee_waivers, public.waive_call_out_fee(), nextslot_private.restore_call_out_fee_atomic(), public.booking_callout_fee_restorations
 
 ### Community 158 - "TenantContext.tsx"
-Cohesion: 0.11
-Nodes (22): AdminBilling(), currentBillingMonth(), daysLeft(), formatDate(), PLAN_FEATURES, PLAN_LABELS, PLAN_ORDER, PLAN_PRICES (+14 more)
+Cohesion: 0.18
+Nodes (15): AdminBilling(), currentBillingMonth(), daysLeft(), formatDate(), PLAN_FEATURES, PLAN_LABELS, PLAN_ORDER, PLAN_PRICES (+7 more)
 
-### Community 160 - "ConsultationFormBuilder.tsx"
-Cohesion: 0.23
-Nodes (12): SavedBadge(), blankDraft(), BUSINESS_TYPE_LABELS, BUSINESS_TYPES, ConsultationFormBuilder(), ConsultationQuestionRow, DraftQuestion, isQuestionType() (+4 more)
+### Community 160 - "TenantContext.tsx"
+Cohesion: 0.15
+Nodes (14): sonner@^1.7.4, sonner, AdminBlockedClients(), BlockedClientRow, BlockClientModal(), BlockClientModalProps, InfoRow(), LOADING_CTX (+6 more)
 
-### Community 161 - "AdminConsistencyPricing.tsx"
-Cohesion: 0.25
-Nodes (10): AdminConsistencyPricing(), daysAgo(), GuestStatusRow, NumberField(), ProgramRow, ProgramServiceRow, ServiceRow, UnavailableService (+2 more)
+### Community 161 - "SABroadcast.tsx"
+Cohesion: 0.33
+Nodes (4): Broadcast, BROADCAST_TYPES, BType, TYPE_COLOR
 
 ### Community 162 - "20260403214318_platform_events_and_mrr_engine.sql"
 Cohesion: 0.48
 Nodes (6): idx_mrr_snapshots_month, idx_platform_events_event, idx_platform_events_recorded_at, idx_platform_events_tenant_event, public.mrr_snapshots, public.platform_events
 
-### Community 166 - "SATroubleshoot.tsx"
-Cohesion: 0.25
-Nodes (8): Booking, DiagIssue, FixLog, GlassCard(), OwnerProfile, SATroubleshoot(), STATUS_COLORS, Tenant
+### Community 166 - "SASystemHealth.tsx"
+Cohesion: 0.60
+Nodes (4): Check, GlassCard(), pingTable(), SASystemHealth()
 
 ### Community 168 - "use-admin-viewport.ts"
 Cohesion: 0.60
@@ -872,21 +872,21 @@ Cohesion: 0.40
 Nodes (4): Availability drafts (not applied), Booking drafts (not applied), Pending migrations (not applied), Stage 2 tests
 
 ## Knowledge Gaps
-- **179 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **180 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `AdminSidebar.tsx`, `sheet.tsx`, `YocoKeysCard.tsx`, `class-variance-authority`, `use-toast.ts`, `Book.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `dependencies`, `lucide-react`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `Admin.tsx`, `react-router-dom`, `PaymentSuccess.tsx`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `DashboardViews.tsx`, `Index.tsx`, `AdminCommunications.tsx`, `SuperAdminShell.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `tokens.ts`, `TenantContext.tsx`, `SARevenue.tsx`, `ConsultationFormBuilder.tsx`, `AdminConsistencyPricing.tsx`, `BusinessThemeProvider.tsx`, `DetailsStep.tsx`, `SATroubleshoot.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `use-admin-viewport.ts`, `AdminBilling.tsx`, `usePublicBusinessConfig.ts`, `Pricing.tsx`, `StockScanModal.tsx`, `Resources.tsx`, `toast.tsx`, `SAUsers.tsx`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `react`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `date-fns`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `ReviewStep.tsx`, `StickyBottomBar.tsx`, `Login.tsx`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `AdminSidebar.tsx`, `sheet.tsx`, `YocoKeysCard.tsx`, `class-variance-authority`, `use-toast.ts`, `Book.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `dependencies`, `lucide-react`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `Admin.tsx`, `react-router-dom`, `PaymentSuccess.tsx`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `DashboardViews.tsx`, `Index.tsx`, `AdminCommunications.tsx`, `SuperAdminShell.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `tokens.ts`, `TenantContext.tsx`, `SARevenue.tsx`, `TenantContext.tsx`, `SABroadcast.tsx`, `BusinessThemeProvider.tsx`, `DetailsStep.tsx`, `SASystemHealth.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `use-admin-viewport.ts`, `AdminBilling.tsx`, `usePublicBusinessConfig.ts`, `Pricing.tsx`, `StockScanModal.tsx`, `Resources.tsx`, `toast.tsx`, `types.ts`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `react`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `date-fns`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `ReviewStep.tsx`, `StickyBottomBar.tsx`, `Login.tsx`?**
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **Should `AdminSidebar.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08076923076923077 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `AdminSidebar.tsx`, `sheet.tsx`, `YocoKeysCard.tsx`, `react`, `DashboardPreview.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `dependencies`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `BusinessHealthSection.tsx`, `Admin.tsx`, `react-router-dom`, `display-cards.tsx`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `DashboardViews.tsx`, `Index.tsx`, `AdminCommunications.tsx`, `SuperAdminShell.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `tokens.ts`, `TenantContext.tsx`, `SARevenue.tsx`, `ConsultationFormBuilder.tsx`, `AdminConsistencyPricing.tsx`, `Login.tsx`, `DetailsStep.tsx`, `SATroubleshoot.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `Pricing.tsx`, `AdminBilling.tsx`, `usePublicBusinessConfig.ts`, `StockScanModal.tsx`, `Resources.tsx`, `toast.tsx`, `SAUsers.tsx`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `react`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `PaymentSuccess.tsx`, `date-fns`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `ReviewStep.tsx`, `StickyBottomBar.tsx`?**
-  _High betweenness centrality (0.073) - this node is a cross-community bridge._
+- **Why does `lucide-react` connect `lucide-react` to `AdminSidebar.tsx`, `sheet.tsx`, `YocoKeysCard.tsx`, `react`, `DashboardPreview.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `dependencies`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `BusinessHealthSection.tsx`, `Admin.tsx`, `react-router-dom`, `display-cards.tsx`, `AdminDashboard.tsx`, `package.json`, `IntegrationsGuidePanel.tsx`, `AdminSettings.tsx`, `DashboardViews.tsx`, `Index.tsx`, `AdminCommunications.tsx`, `SuperAdminShell.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `tokens.ts`, `TenantContext.tsx`, `SARevenue.tsx`, `TenantContext.tsx`, `SABroadcast.tsx`, `Login.tsx`, `DetailsStep.tsx`, `SASystemHealth.tsx`, `AdminIntegrations.tsx`, `AdminHelp.tsx`, `AdminRecommendations.tsx`, `Pricing.tsx`, `AdminBilling.tsx`, `usePublicBusinessConfig.ts`, `StockScanModal.tsx`, `Resources.tsx`, `toast.tsx`, `types.ts`, `AdminConsultations.tsx`, `SplashScreen.tsx`, `react`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `RevenueTrendCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `PaymentSuccess.tsx`, `date-fns`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `ReviewStep.tsx`, `StickyBottomBar.tsx`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Should `Risks and claims to avoid: marketing online consultations on NextSlot (South Africa)` be split into smaller, more focused modules?**
   _Cohesion score 0.058823529411764705 - nodes in this community are weakly interconnected._
-- **Why does `supabase` connect `lucide-react` to `YocoKeysCard.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `useNextyInsights.ts`, `Admin.tsx`, `usePublicTenant`, `PaymentSuccess.tsx`, `AdminSettings.tsx`, `AdminCommunications.tsx`, `Login.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `TenantContext.tsx`, `SARevenue.tsx`, `ConsultationFormBuilder.tsx`, `AdminConsistencyPricing.tsx`, `BusinessThemeProvider.tsx`, `DetailsStep.tsx`, `SATroubleshoot.tsx`, `AdminIntegrations.tsx`, `Pricing.tsx`, `AdminRecommendations.tsx`, `AdminBilling.tsx`, `usePublicBusinessConfig.ts`, `StockScanModal.tsx`, `SAUsers.tsx`, `AdminConsultations.tsx`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `date-fns`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `SATroubleshoot.tsx`, `ClientAlertsModal.tsx`, `useClientAlerts.ts`, `ReviewStep.tsx`, `StickyBottomBar.tsx`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `supabase` connect `SATroubleshoot.tsx` to `YocoKeysCard.tsx`, `feature-flags/SAFeatureFlags.tsx`, `useTenant`, `lucide-react`, `App.tsx`, `AdminCalendar.tsx`, `ScheduleStep.tsx`, `useNextyInsights.ts`, `Admin.tsx`, `usePublicTenant`, `PaymentSuccess.tsx`, `AdminSettings.tsx`, `AdminCommunications.tsx`, `Login.tsx`, `AdminLoyalty.tsx`, `NotificationBell.tsx`, `FirstBookingCelebration.tsx`, `TenantContext.tsx`, `SARevenue.tsx`, `TenantContext.tsx`, `SABroadcast.tsx`, `BusinessThemeProvider.tsx`, `DetailsStep.tsx`, `SASystemHealth.tsx`, `AdminIntegrations.tsx`, `Pricing.tsx`, `AdminRecommendations.tsx`, `AdminBilling.tsx`, `usePublicBusinessConfig.ts`, `StockScanModal.tsx`, `types.ts`, `AdminConsultations.tsx`, `Onboarding.tsx`, `SATenantHealth.tsx`, `LoyaltyClientCard.tsx`, `SATenants.tsx`, `AdminServices.tsx`, `AdminAvailability.tsx`, `SACohortRetention.tsx`, `AdminSpecialOccasions.tsx`, `SABookings.tsx`, `SAFeatureAdoption.tsx`, `date-fns`, `useSupabaseDashboard.ts`, `SetupChecklistPaymentGate.tsx`, `AdminSharedUI.tsx`, `SetupChecklist.tsx`, `ClientAlertsModal.tsx`, `useClientAlerts.ts`, `ReviewStep.tsx`, `StickyBottomBar.tsx`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Should `ref_https` be split into smaller, more focused modules?**
   _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
 - **Should `feature-flags/SAFeatureFlags.tsx` be split into smaller, more focused modules?**
