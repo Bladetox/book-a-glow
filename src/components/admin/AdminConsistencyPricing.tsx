@@ -6,9 +6,16 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Sparkles, ChevronDown, Pencil } from "lucide-react";
+import { Loader2, Sparkles, ChevronDown, Pencil, SlidersHorizontal } from "lucide-react";
 import { useTenant } from "@/contexts/TenantContext";
-import { AdminCard, AdminSwitch, SectionLabel } from "./AdminSharedUI";
+import { AdminCard, AdminIconButton, AdminSwitch, SectionLabel } from "./AdminSharedUI";
+import ConsistencyAdjustModal from "./ConsistencyAdjustModal";
+import {
+  adjustmentsInStreak,
+  formatDelta,
+  sumDeltas,
+  type ConsistencyAdjustment,
+} from "@/lib/consistencyAdjustments";
 
 interface ProgramRow {
   id: string;
@@ -33,6 +40,7 @@ interface ProgramServiceRow {
 interface GuestStatusRow {
   canonical_client_id: string;
   consecutive_count: number;
+  streak_start: string | null;
   streak_last_booking: string | null;
   is_active: boolean;
   client_name: string;
@@ -58,6 +66,7 @@ export default function AdminConsistencyPricing() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(true);
   const [guestsExpanded, setGuestsExpanded] = useState(false);
+  const [adjustGuestId, setAdjustGuestId] = useState<string | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [requiredBookings, setRequiredBookings] = useState(6);
   const [cycleDays, setCycleDays] = useState(28);
@@ -178,21 +187,61 @@ export default function AdminConsistencyPricing() {
       const { data, error } = await supabase
         .from("consistency_guest_status")
         .select(
-          "canonical_client_id, consecutive_count, streak_last_booking, is_active, loyalty_tracker(client_name)",
+          "canonical_client_id, consecutive_count, streak_start, streak_last_booking, is_active, loyalty_tracker(client_name)",
         )
         .eq("program_id", program!.id)
-        .gt("consecutive_count", 0)
+        // Every guest with a live streak. Same rows as consecutive_count > 0,
+        // plus a guest whose count an admin adjusted down to 0 while the
+        // streak is alive, so that adjustment can still be reviewed or undone.
+        .not("streak_start", "is", null)
         .order("consecutive_count", { ascending: false });
       if (error) throw error;
       return (data ?? []).map((row) => ({
         canonical_client_id: row.canonical_client_id,
         consecutive_count: row.consecutive_count,
+        streak_start: row.streak_start,
         streak_last_booking: row.streak_last_booking,
         is_active: row.is_active,
         client_name: (row.loyalty_tracker as { client_name?: string | null } | null)?.client_name ?? "Unknown",
       })) as GuestStatusRow[];
     },
   });
+
+  const { data: adjustments } = useQuery({
+    queryKey: ["consistency_count_adjustments", program?.id],
+    enabled: !!program?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("consistency_count_adjustments")
+        .select("id, canonical_client_id, delta, effective_date, reason, created_at")
+        .eq("program_id", program!.id)
+        .is("voided_at", null)
+        .order("effective_date", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ConsistencyAdjustment[];
+    },
+  });
+
+  const adjustmentsByGuest = useMemo(() => {
+    const byGuest = new Map<string, ConsistencyAdjustment[]>();
+    for (const adjustment of adjustments ?? []) {
+      const list = byGuest.get(adjustment.canonical_client_id) ?? [];
+      list.push(adjustment);
+      byGuest.set(adjustment.canonical_client_id, list);
+    }
+    return byGuest;
+  }, [adjustments]);
+
+  // Derived from the live list, so the modal shows fresh counts after a change
+  // and closes itself if the guest drops off the list.
+  const adjustGuest = guests?.find((guest) => guest.canonical_client_id === adjustGuestId) ?? null;
+
+  const refreshAdjustedGuests = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["consistency_guest_status", program?.id] }),
+      queryClient.invalidateQueries({ queryKey: ["consistency_count_adjustments", program?.id] }),
+    ]);
 
   const hasProgram = !!program?.id;
   const linksHydrated = !hasProgram || seededProgramId === program.id;
@@ -772,13 +821,25 @@ export default function AdminConsistencyPricing() {
                   {guests!.map((guest) => {
                     const since = daysAgo(guest.streak_last_booking);
                     const progress = Math.max(0, Math.min(100, (guest.consecutive_count / Math.max(1, requiredBookings)) * 100));
+                    const adjusted = sumDeltas(
+                      adjustmentsInStreak(adjustmentsByGuest.get(guest.canonical_client_id) ?? [], guest.streak_start),
+                    );
                     return (
                       <div key={guest.canonical_client_id} className="flex flex-col gap-2 border-b border-white/[0.04] px-4 py-3 last:border-b-0">
                         <div className="flex items-center justify-between gap-3">
                           <p className="min-w-0 truncate text-sm text-white/70">{guest.client_name}</p>
-                          <span className={`ml-3 shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${guest.is_active ? "bg-green-500/10 text-green-400" : "bg-white/[0.04] text-white/30"}`}>
-                            {guest.is_active ? "Active" : "In progress"}
-                          </span>
+                          <div className="ml-3 flex shrink-0 items-center gap-1">
+                            <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${guest.is_active ? "bg-green-500/10 text-green-400" : "bg-white/[0.04] text-white/30"}`}>
+                              {guest.is_active ? "Active" : "In progress"}
+                            </span>
+                            <AdminIconButton
+                              icon={<SlidersHorizontal className="h-4 w-4" />}
+                              label={`Adjust bookings for ${guest.client_name}`}
+                              onClick={() => setAdjustGuestId(guest.canonical_client_id)}
+                              disabled={!program?.is_active}
+                              className="-mr-3"
+                            />
+                          </div>
                         </div>
                         <div
                           role="progressbar"
@@ -791,8 +852,9 @@ export default function AdminConsistencyPricing() {
                           <div className={`h-full rounded-full transition-[width] duration-300 ${guest.is_active ? "bg-green-500" : "bg-white/25"}`} style={{ width: `${progress}%` }} />
                         </div>
                         <p className="text-xs text-white/30">
-                          {guest.consecutive_count} of {requiredBookings} · last booking{" "}
+                          {guest.consecutive_count} of {requiredBookings} · last visit{" "}
                           {since === null ? "unknown" : since === 0 ? "today" : `${since}d ago`}
+                          {adjusted !== 0 && ` · ${formatDelta(adjusted)} adjusted`}
                         </p>
                       </div>
                     );
@@ -802,6 +864,19 @@ export default function AdminConsistencyPricing() {
             </>
           )}
         </AdminCard>
+      )}
+
+      {program && (
+        <ConsistencyAdjustModal
+          open={!!adjustGuest}
+          programId={program.id}
+          guest={adjustGuest}
+          requiredBookings={program.required_bookings}
+          windowDays={program.cycle_days + program.grace_days}
+          adjustments={adjustGuest ? adjustmentsByGuest.get(adjustGuest.canonical_client_id) ?? [] : []}
+          onClose={() => setAdjustGuestId(null)}
+          onChanged={refreshAdjustedGuests}
+        />
       )}
     </div>
   );

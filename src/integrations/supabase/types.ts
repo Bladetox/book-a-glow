@@ -684,6 +684,60 @@ export type Database = {
         }
         Relationships: []
       }
+      consistency_count_adjustments: {
+        Row: {
+          canonical_client_id: string
+          created_at: string
+          created_by: string | null
+          delta: number
+          effective_date: string
+          id: string
+          program_id: string
+          reason: string
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          canonical_client_id: string
+          created_at?: string
+          created_by?: string | null
+          delta: number
+          effective_date: string
+          id?: string
+          program_id: string
+          reason: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          canonical_client_id?: string
+          created_at?: string
+          created_by?: string | null
+          delta?: number
+          effective_date?: string
+          id?: string
+          program_id?: string
+          reason?: string
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consistency_count_adjustments_canonical_client_id_fkey"
+            columns: ["canonical_client_id"]
+            isOneToOne: false
+            referencedRelation: "loyalty_tracker"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consistency_count_adjustments_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "consistency_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       consistency_guest_status: {
         Row: {
           canonical_client_id: string
@@ -2897,6 +2951,20 @@ export type Database = {
           success: boolean
         }[]
       }
+      adjust_consistency_count: {
+        Args: {
+          p_canonical_client_id: string
+          p_delta: number
+          p_effective_date: string
+          p_program_id: string
+          p_reason: string
+        }
+        Returns: {
+          adjustment_id: string
+          consecutive_count: number
+          is_active: boolean
+        }[]
+      }
       analytics_tab_enabled: { Args: { p_tenant_id: string }; Returns: boolean }
       apply_platform_billing_lifecycle: { Args: never; Returns: undefined }
       booking_schedule_type: {
@@ -3771,6 +3839,13 @@ export type Database = {
       video_consultations_enabled: {
         Args: { p_tenant_id: string }
         Returns: boolean
+      }
+      void_consistency_count_adjustment: {
+        Args: { p_adjustment_id: string }
+        Returns: {
+          consecutive_count: number
+          is_active: boolean
+        }[]
       }
       waive_call_out_fee: {
         Args: { p_booking_id: string; p_reason?: string }
