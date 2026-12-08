@@ -1,0 +1,53 @@
+[
+ {
+  "id": "v1",
+  "text": "You built your business one client at a time.",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "lang": "en-us"
+ },
+ {
+  "id": "v2",
+  "text": "Now, as it grows, so does everything that comes with running it.",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "lang": "en-us"
+ },
+ {
+  "id": "v3",
+  "text": "But growing a business takes more than a full calendar.",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "lang": "en-us"
+ },
+ {
+  "id": "v4",
+  "text": "You need to understand your business, see the opportunities, and make your next move with confidence.",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "lang": "en-us"
+ },
+ {
+  "id": "v5",
+  "text": "Next Slot brings it all together, with clarity and control.",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "lang": "en-us",
+  "sub": "NextSlot brings it all together, with clarity and control."
+ },
+ {
+  "id": "v6",
+  "text": "You built the business. Now build what comes next.",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "lang": "en-us"
+ },
+ {
+  "id": "v7",
+  "text": "Next Slot. Make room to grow.",
+  "voice": "af_heart",
+  "speed": 0.95,
+  "lang": "en-us",
+  "sub": "NextSlot. Make room to grow."
+ }
+]

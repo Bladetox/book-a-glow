@@ -3,6 +3,8 @@
 #
 #   sh marketing/render-mac.sh ad-grow          → marketing/ad-grow/nextslot-two-studios.mp4   ("Two studios", 39.5 s)
 #   sh marketing/render-mac.sh ad-flythrough    → marketing/ad-flythrough/nextslot-11pm.mp4    ("11 pm", 30 s)
+#   sh marketing/render-mac.sh nextslot-brand-ad → marketing/nextslot-brand-ad/renders/nextslot-what-comes-next_1080x1920.mp4
+#                                                  and _1920x1080.mp4 ("What comes next", 30 s brand film, both cuts; SIZES=1080x1920 for one)
 #
 # Run it from the repository folder, on the marketing/nextslot-ad branch. The first run installs what's missing:
 #   - Node and ffmpeg (and uv, for Python) with Homebrew, if they aren't installed (https://brew.sh must already be there);
@@ -18,7 +20,8 @@ FILM=${1:-}
 case "$FILM" in
   ad-grow) NAME=nextslot-two-studios; POSTER=38 ;;
   ad-flythrough) NAME=nextslot-11pm; POSTER=28.5 ;;
-  *) echo "usage: sh marketing/render-mac.sh ad-grow | ad-flythrough"; exit 1 ;;
+  nextslot-brand-ad) NAME=nextslot-what-comes-next; POSTER=29.5 ;;
+  *) echo "usage: sh marketing/render-mac.sh ad-grow | ad-flythrough | nextslot-brand-ad"; exit 1 ;;
 esac
 HERE=$(cd "$(dirname "$0")" && pwd); DIR=$HERE/$FILM
 [ -f "$DIR/index.html" ] && [ -f "$DIR/audio/mix.flac" ] || { echo "✗ $DIR is incomplete: pull the marketing/nextslot-ad branch first"; exit 1; }
@@ -50,13 +53,25 @@ fi
 sh "$SETUP" deps
 LIB=$LEMO_OPUSCAR_HOME; export LIB
 
-# 3. the picture, on the GPU (the library picks Metal on macOS by itself)
-mkdir -p "$DIR/out"
-echo "▶ rendering $FILM at 1080×1920, 30 fps, $N samples per frame, $WORKERS workers"
+# 3. the picture, on the GPU (the library picks Metal on macOS by itself), then 4. the master (−14 LUFS, AAC 256k) and the poster
 START=$(date +%s)
-(cd "$LIB" && node core/render/video.mjs "$DIR" --fps 30 --workers "$WORKERS" --size 1080x1920 --q "n=$N" --out "$DIR/out/video.mp4")
-
-# 4. the master (−14 LUFS, AAC 256k) and the poster
-sh "$DIR/tools/master.sh" "$DIR/out/video.mp4" "$DIR/audio/mix.flac" "$DIR/$NAME.mp4"
-ffmpeg -v error -y -ss "$POSTER" -i "$DIR/$NAME.mp4" -frames:v 1 -q:v 2 "$DIR/poster.jpg"
-echo "✓ $DIR/$NAME.mp4 in $(( ($(date +%s) - START) / 60 )) min"
+if [ "$FILM" = nextslot-brand-ad ]; then
+  # the brand film: both cuts into renders/ (and a PCM master .mov per cut)
+  mkdir -p "$DIR/renders/work"
+  for SIZE in ${SIZES:-1080x1920 1920x1080}; do
+    echo "▶ rendering $FILM at $SIZE, 30 fps, $N samples per frame, $WORKERS workers"
+    (cd "$LIB" && node core/render/video.mjs "$DIR" --fps 30 --workers "$WORKERS" --size "$SIZE" --q "n=$N" --out "$DIR/renders/work/video_$SIZE.mp4")
+    sh "$DIR/scripts/master.sh" "$DIR/renders/work/video_$SIZE.mp4" "$DIR/audio/mix.flac" "$DIR/renders/${NAME}_$SIZE.mp4"
+    sh "$DIR/scripts/master.sh" "$DIR/renders/work/video_$SIZE.mp4" "$DIR/audio/mix.flac" "$DIR/renders/${NAME}_${SIZE}_master.mov"
+    ffmpeg -v error -y -ss "$POSTER" -i "$DIR/renders/${NAME}_$SIZE.mp4" -frames:v 1 -q:v 2 "$DIR/renders/poster_$SIZE.jpg"
+    echo "✓ $DIR/renders/${NAME}_$SIZE.mp4"
+  done
+else
+  mkdir -p "$DIR/out"
+  echo "▶ rendering $FILM at 1080×1920, 30 fps, $N samples per frame, $WORKERS workers"
+  (cd "$LIB" && node core/render/video.mjs "$DIR" --fps 30 --workers "$WORKERS" --size 1080x1920 --q "n=$N" --out "$DIR/out/video.mp4")
+  sh "$DIR/tools/master.sh" "$DIR/out/video.mp4" "$DIR/audio/mix.flac" "$DIR/$NAME.mp4"
+  ffmpeg -v error -y -ss "$POSTER" -i "$DIR/$NAME.mp4" -frames:v 1 -q:v 2 "$DIR/poster.jpg"
+  echo "✓ $DIR/$NAME.mp4"
+fi
+echo "done in $(( ($(date +%s) - START) / 60 )) min"

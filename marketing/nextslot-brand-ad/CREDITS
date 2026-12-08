@@ -1,0 +1,21 @@
+NextSlot · "What comes next", a 30 s brand film (Cinematic Tabletop App Flythrough), vertical 1080×1920 and 16:9 1920×1080, 30 fps.
+
+Engine: the Tabletop App Flythrough style of the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar, MIT). scenes/camera.js,
+  scenes/post.js and scenes/anim.js are adapted from the style's demo by way of marketing/ad-grow; audio/mix.py, scripts/master.sh,
+  scripts/camspeed.mjs and scripts/srt.py come from marketing/ad-grow. Everything else in this folder was written for this film.
+  The renderer, sampler, text-to-speech wrapper and sound helpers are the library's core/ (MIT) and are not copied here.
+three.js (MIT), loaded from the library's node_modules.
+
+Product screen: NextSlot's own Analytics components (KpiRow, TimeSection, NextySectionCard, AdminMobileNav) from this repository,
+  rendered with fictional sample data by scripts/screen-harness.
+Brand: the NextSlot gear-clock icon (assets/nextslot-icon.png), wordmark and colours belong to NextSlot.
+
+Fonts (SIL Open Font License 1.1): Montserrat, Inter, Caveat.
+Voice-over: Kokoro-82M text-to-speech (Apache-2.0), voice af_heart (American English), offline.
+Music:
+  Piano: "Salamander Grand Piano V3" by Alexander Holm, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+  Strings, bowed vibraphone, contrabass, hand chimes (CC0 1.0): VS Chamber Orchestra: Community Edition and the Versilian Community
+  Sample Library (Versilian Studios).
+  The synth pulse, pad and low heartbeat, and all foley and room tone: synthesised in code.
+Everything on the desk is modelled in code. Fictional: the business, the client initials, the diary entries, the messages, the card
+  slip and every figure on the Analytics screen.
