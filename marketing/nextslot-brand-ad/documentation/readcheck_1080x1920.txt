@@ -1,0 +1,12 @@
+[note] WebGL runs on software rendering (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh): 3D/CRT demos will be slow. macOS: LEMO_ANGLE=metal; Linux: needs GPU drivers. See core/README.md.
+OK  super0             at 1.12s   20 chars  need 2.83s  got 3.00s  "YOU BUILT THE BUSINESS."
+OK  super1             at 5.00s   30 chars  need 3.50s  got 3.92s  "MORE TO MANAGE. MORE TO "
+BAD super2             at 12.24s   14 chars  need 2.43s  got 2.04s  "WHAT COMES NEXT?"
+BAD super3             at 14.64s   23 chars  need 3.03s  got 1.80s  "UNDERSTAND YOUR BUSINESS"
+BAD super4             at 16.48s   20 chars  need 2.83s  got 1.44s  "SEE THE OPPORTUNITIES."
+OK  super5             at 17.96s   20 chars  need 2.83s  got 2.96s  "DECIDE WHAT COMES NEXT."
+BAD nexty              at 18.08s   34 chars  need 3.77s  got 2.48s  "Nexty says: Tue 14–16 ra"
+BAD super6             at 23.92s   42 chars  need 4.30s  got 2.56s  "YOU BUILT THE BUSINESS. "
+BAD lockup             at 26.48s   36 chars  need 3.90s  got 3.52s  "NextSlot Make room to gr"
+--  kpis               at 14.88s  passing (pass: true), not timed  "Collected Completed Per "
+--  busy               at 16.56s  passing (pass: true), not timed  "When are you busiest?"

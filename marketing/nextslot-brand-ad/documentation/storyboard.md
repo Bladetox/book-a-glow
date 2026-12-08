@@ -21,7 +21,7 @@ the picture it describes, and the voice-over runs from 0.8 s to 29.2 s at a natu
 - **Pull back from the dashboard (S4 → S5):** the camera leaves the Nexty card; the clutter lifts away, the diary closes and the desk settles.
 
 ## Frames
-- **Vertical (1080×1920, the priority):** words centred in the upper third (top 300 px), clear of the TikTok, Reels and Shorts top bar and bottom caption zone. A soft dark scrim sits behind the light words over the phone. The sample-data note sits at the top (232 px). The lockup is centred at 470 px.
+- **Vertical (1080×1920, the priority):** words centred in the upper third (from 310 px), clear of the top 14% and bottom 35% that TikTok, Reels and Shorts cover with their own controls, and at least 94 px from the sides. During the Analytics scene the sample-data note sits at 276 px with the light words below it (from 340 px), over a soft dark scrim. The lockup is centred, 471–704 px. Measurements: `qc.md`.
 - **16:9 (1920×1080):** words on the left over open stone. In scenes 2 and 4 they move to the right, and the phone slides left, so the words never sit over the interface. The note is bottom right; the lockup is on the left with the desk on the right.
 
 ## Sound map

@@ -41,7 +41,7 @@ export const SUPERS = [
   { t0: 14.6, t1: 16.42, lines: ['UNDERSTAND', 'YOUR BUSINESS.'], gold: 'UNDERSTAND', ink: 'light', land: { pos: 'r' } },
   { t0: 16.45, t1: 17.9, lines: ['SEE THE', 'OPPORTUNITIES.'], gold: 'SEE', ink: 'light', land: { pos: 'r' } },
   { t0: 17.95, t1: 20.9, lines: ['DECIDE WHAT', 'COMES NEXT.'], gold: 'DECIDE', ink: 'light', land: { pos: 'r' } },
-  { t0: 23.9, t1: 26.45, lines: ['YOU BUILT THE BUSINESS.', 'NOW BUILD WHAT', 'COMES NEXT.'], gold: 'NEXT.', at: [0, 1.3, 1.48],
+  { t0: 23.9, t1: 26.45, lines: ['YOU BUILT THE BUSINESS.', 'NOW BUILD WHAT', 'COMES NEXT.'], gold: 'NEXT.', at: [0, 1.3, 1.48], size: 60,
     land: { lines: ['YOU BUILT', 'THE BUSINESS.', 'NOW BUILD WHAT', 'COMES NEXT.'], at: [0, .18, 1.3, 1.48] } },
 ];
 export const LOCKUP = { t0: 26.45, tag: 27.45, url: 27.8 };

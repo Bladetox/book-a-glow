@@ -2,7 +2,8 @@
 // A super rises 14 px and fades in over 0.4 s, lines one after another; it fades out over 0.3 s.
 import { seg, ss, eo } from '/core/lib.js';
 import { LAND } from './world.js';
-// a cue may carry `at` (per-line delays) and `land: { lines, at, pos }`: other line breaks, per-line delays or the right-hand side ('r') for the 16:9 cut
+// a cue may carry `at` (per-line delays), `size` (a smaller type size in px for the vertical cut, to keep a long line inside the mobile-safe
+// margins) and `land: { lines, at, pos }`: other line breaks, per-line delays or the right-hand side ('r') for the 16:9 cut
 export function makeSupers(F) {
   const scrim = document.getElementById('scrim'), el = document.getElementById('super'), lock = document.getElementById('lock'), note = document.getElementById('note');
   note.textContent = F.NOTE.text;
@@ -14,7 +15,7 @@ export function makeSupers(F) {
     if (cue !== cur) {
       cur = cue; el.innerHTML = '';
       el.className = cue ? (cue.ink === 'light' ? 'light' : 'dark') + (LAND && cue.land?.pos === 'r' ? ' r' : '') : '';
-      if (cue) linesOf(cue).forEach(s => { const d = document.createElement('div'); d.className = 'ln';
+      if (cue) linesOf(cue).forEach(s => { const d = document.createElement('div'); d.className = 'ln'; if (cue.size && !LAND) d.style.fontSize = cue.size + 'px';
         d.innerHTML = s.split(' ').map(w => w === cue.gold ? `<span class="g">${w}</span>` : w).join(' '); el.appendChild(d); });
     }
     if (cue) {
