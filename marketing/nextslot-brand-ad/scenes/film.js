@@ -37,7 +37,7 @@ const EV = [
 export const SUPERS = [
   { t0: 1.1, t1: 4.1, lines: ['YOU BUILT', 'THE BUSINESS.'], gold: 'BUSINESS.' },
   { t0: 5.0, t1: 8.9, lines: ['MORE TO MANAGE.', 'MORE TO THINK ABOUT.'], stagger: 1.35, land: { pos: 'r' } },
-  { t0: 12.2, t1: 14.25, lines: ['WHAT COMES NEXT?'], gold: 'NEXT?' },
+  { t0: 12.2, t1: 14.25, lines: ['WHAT COMES NEXT?'], gold: 'NEXT?', land: { lines: ['WHAT COMES', 'NEXT?'], pos: 'r' } },   // 16:9: two lines on the right, clear of the cup as the camera dives
   { t0: 14.6, t1: 16.42, lines: ['UNDERSTAND', 'YOUR BUSINESS.'], gold: 'UNDERSTAND', ink: 'light', land: { pos: 'r' } },
   { t0: 16.45, t1: 17.9, lines: ['SEE THE', 'OPPORTUNITIES.'], gold: 'SEE', ink: 'light', land: { pos: 'r' } },
   { t0: 17.95, t1: 20.9, lines: ['DECIDE WHAT', 'COMES NEXT.'], gold: 'DECIDE', ink: 'light', land: { pos: 'r' } },

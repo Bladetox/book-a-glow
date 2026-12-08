@@ -22,7 +22,7 @@ the picture it describes, and the voice-over runs from 0.8 s to 29.2 s at a natu
 
 ## Frames
 - **Vertical (1080×1920, the priority):** words centred in the upper third (from 310 px), clear of the top 14% and bottom 35% that TikTok, Reels and Shorts cover with their own controls, and at least 94 px from the sides. During the Analytics scene the sample-data note sits at 276 px with the light words below it (from 340 px), over a soft dark scrim. The lockup is centred, 471–704 px. Measurements: `qc.md`.
-- **16:9 (1920×1080):** words on the left over open stone. In scenes 2 and 4 they move to the right, and the phone slides left, so the words never sit over the interface. The note is bottom right; the lockup is on the left with the desk on the right.
+- **16:9 (1920×1080):** words on the left over open stone. In scenes 2, 3 and 4 they move to the right: in 2 and 4 the phone slides left, and in 3 the desk slides left as the camera dives. The words never sit over the interface or the props. The note is bottom right; the lockup is on the left with the desk on the right.
 
 ## Sound map
 | Time | Music (`audio/compose.py`) | Foley (`audio/foley.py`) |

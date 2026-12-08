@@ -8,8 +8,8 @@ files with ffmpeg, speech recognition and the library's checks; the commands are
 |---|---|---|
 | Picture | H.264, 30 fps, 900 frames, 30.0 s | H.264, 30 fps, 900 frames, 30.0 s |
 | Sound | AAC 256k, 48 kHz stereo (the `.mov` master: 24-bit PCM) | same |
-| Loudness | −14.0 LUFS integrated, loudness range 2.3 LU | @@LAND_LUFS@@ |
-| Peak | −1.4 dBTP (true peak) | @@LAND_TP@@ |
+| Loudness | −14.0 LUFS integrated, loudness range 2.3 LU | −14.0 LUFS integrated, loudness range 2.3 LU |
+| Peak | −1.4 dBTP (true peak) | −1.4 dBTP (true peak) |
 | Start and end | rises from silence (−51 dB in the first 0.1 s); the voice ends at 29.16 s, the logo chord rings out and fades to −47 dB in the last 0.2 s | same mix |
 
 −14 LUFS with the peak under −1 dBTP is what TikTok, Instagram and YouTube normalise to, so the film is neither
@@ -24,8 +24,8 @@ the top 14% (269 px), the bottom 35% (below 1248 px) and 6% at each side (65 px)
 | YOU BUILT / THE BUSINESS. | 312–430 | 260–815 |
 | MORE TO MANAGE. / MORE TO THINK ABOUT. | 312–430 | 94–986 |
 | WHAT COMES NEXT? | 312–359 | 153–922 |
-| Sample-data note | 276–314 | 268–812 |
-| UNDERSTAND … / SEE THE … / DECIDE WHAT … | 340–460 | within 175–905 |
+| Sample-data note | 276–314 | 239–841 |
+| UNDERSTAND … / SEE THE … / DECIDE WHAT … | about 340–465 | within 226–854 |
 | YOU BUILT THE BUSINESS. / NOW BUILD WHAT / COMES NEXT. | 310–483 | 96–979 |
 | Lockup: icon, NextSlot, MAKE ROOM TO GROW., nextslot.co.za | 471–704 | 230–852 |
 
@@ -40,8 +40,12 @@ Below the words, the phone's own interface (the Analytics screen) reaches into t
 not text the viewer must read, and the parts that matter (KPI tiles, heatmap, Nexty's card) sit in the middle of the
 frame when the camera stops on them.
 
-16:9: words and lockup start 120 px from the left or right edge and 150 px from the top (title-safe is 96 and 54 px);
-the note sits 90 px from the bottom.
+**16:9.** All words and the lockup sit at least 119 px from the left or right edge and 161 px from the top. Title-safe
+is 96 and 54 px. The note sits 90 px from the bottom.
+
+One fix was made after the first render. During the dive (13.95–14.25 s) the cup swept behind the gold "NEXT?" of
+WHAT COMES NEXT?, which was set on the left. The super now sits on the right on two lines, like the scene-4 supers,
+over open stone for its whole 2 s. Frames 12.2–14.3 s were re-rendered and cut back in.
 
 ## Story
 | Question | Answer |
@@ -101,3 +105,5 @@ moment it appears. Details and the options to lengthen them are in the productio
 - Text positions: the film rendered with `?text=1` (words only) and measured per pixel.
 - Camera: `scripts/camspeed.mjs` (turn rate and travel per frame).
 - Frames: extracted from the MP4s at 22 points and reviewed as contact sheets.
+- Re-rendered stretches: at every join, the change from one frame to the next equals the original render's
+  (within 0.01 grey levels), so the joins cannot be seen.
