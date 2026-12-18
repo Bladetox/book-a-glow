@@ -7,6 +7,7 @@ import { parseSplashBackground } from "@/lib/splash-background";
 import { resolvePayfastMode } from "@/lib/payfast";
 
 export const defaultReferralOptions = [
+  "Returning Client",
   "TikTok",
   "Website",
   "Google",
@@ -15,6 +16,29 @@ export const defaultReferralOptions = [
   "Referral",
   "Other",
 ];
+
+/**
+ * The pills a guest picks from on the splash screen, from the tenant's saved
+ * `referral_options` list, or the defaults when nothing usable is saved.
+ *
+ * "Returning Client" is a valid pill: regular clients need an honest answer to
+ * "Where did you hear about us?". Reports still treat it as a client status,
+ * not an acquisition channel (see isClientTypeLabel in useSupabaseDashboard
+ * and NON_ACQUISITION_CHANNELS in useNextyInsights).
+ */
+export function resolveReferralOptions(raw: string | null | undefined): string[] {
+  if (!raw) return defaultReferralOptions;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      const valid = parsed.map((value) => String(value ?? "").trim()).filter(Boolean);
+      if (valid.length > 0) return valid;
+    }
+  } catch {
+    // ignore parse error, use defaults
+  }
+  return defaultReferralOptions;
+}
 
 export interface PublicBusinessConfig {
   name: string;
@@ -176,23 +200,7 @@ export function usePublicBusinessConfig(): PublicBusinessConfig & { loading: boo
   const s = appSettings ?? {};
   const t = tenantRow ?? null;
 
-  const isAcquisitionChannel = (value: unknown) => {
-    const label = String(value ?? "").trim().toLowerCase();
-    return !!label && !["returning", "returning client", "existing", "existing client", "new", "new client"].includes(label);
-  };
-
-  let referralOptions = defaults.referralOptions;
-  if (s.referral_options) {
-    try {
-      const parsed = JSON.parse(s.referral_options);
-      if (Array.isArray(parsed)) {
-        const valid = parsed.map(String).filter(isAcquisitionChannel);
-        if (valid.length > 0) referralOptions = valid;
-      }
-    } catch {
-      // ignore parse error, use defaults
-    }
-  }
+  const referralOptions = resolveReferralOptions(s.referral_options);
 
   // Derive payment gateway flags from the already-fetched app_settings map
   const payshapEnabled = s.payshap_enabled === "true";

@@ -52,6 +52,15 @@ describe("SplashScreen lead-source capture", () => {
     }
   });
 
+  it("lets a regular client answer Returning Client", () => {
+    config.referralOptions = ["Returning Client", "TikTok", "Other"];
+    const { onReferralChange } = renderSplash();
+
+    fireEvent.click(screen.getByRole("button", { name: "Returning Client" }));
+
+    expect(onReferralChange).toHaveBeenCalledWith("Returning Client");
+  });
+
   it("does not let the guest continue until a source is chosen", () => {
     const { onComplete } = renderSplash();
 

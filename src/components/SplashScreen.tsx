@@ -1,7 +1,7 @@
 import { motion, type Variants } from "framer-motion";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ElementType } from "react";
 import { createPortal } from "react-dom";
-import { CircleAlert, Facebook, Globe, Instagram, MoreHorizontal, Music2, Search, UserPlus } from "lucide-react";
+import { CircleAlert, Facebook, Globe, Instagram, MoreHorizontal, Music2, RefreshCw, Search, UserPlus } from "lucide-react";
 import { usePublicBusinessConfig } from "@/hooks/usePublicBusinessConfig";
 import { useBusinessTheme } from "@/contexts/BusinessThemeProvider";
 import { useShellBackground } from "@/hooks/useShellBackground";
@@ -84,6 +84,7 @@ const sourceIcon = (label: string): ElementType | null => {
   if (key.includes("google")) return Search;
   if (key.includes("website") || key.includes("web")) return Globe;
   if (key.includes("referr") || key.includes("friend")) return UserPlus;
+  if (key.includes("returning") || key.includes("existing")) return RefreshCw;
   if (key === "other") return MoreHorizontal;
   return null;
 };
