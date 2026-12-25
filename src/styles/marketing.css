@@ -198,7 +198,8 @@
 .pricing-plans-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 @media (max-width: 1179px) { .pricing-plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .pricing-plans-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 899px) {
+@media (max-width: 1023px) { .pricing-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 38%); gap: 36px; padding-top: 112px; } }
+@media (max-width: 639px) {
   .pricing-hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 104px; }
   .pricing-hero__light { aspect-ratio: 4 / 3; }
 }
