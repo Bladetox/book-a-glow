@@ -824,3 +824,44 @@ html.marketing-page::-webkit-scrollbar, html.marketing-page *::-webkit-scrollbar
   .home-features__growth-message-title { font-size: 12px; }
   .home-features__growth-message p { font-size: 10px !important; }
 }
+
+/* Payment options in the homepage How It Works card. */
+.home-features__payments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 14px;
+  list-style: none;
+}
+.home-features__payments li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(126,96,58,.16);
+  border-radius: 10px;
+  background: #fff;
+}
+.home-features__payments li { gap: 7px; }
+.home-features__payments img { display: block; min-width: 0; max-width: 100%; max-height: 100%; object-fit: contain; }
+.home-features__payments img:not(:only-child) { width: 28px; height: 28px; border-radius: 6px; }
+.home-features__payments span { color: #191714; font: 700 13px/1.2 'Montserrat', sans-serif; }
+.home-features__payments-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 4px;
+  color: #7A5324;
+  font: 600 14px/1.4 'Inter', sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.home-features__payments-link:focus-visible { outline: 2px solid #94672F; outline-offset: 3px; border-radius: 4px; }

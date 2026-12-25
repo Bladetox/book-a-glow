@@ -351,12 +351,12 @@
       ],
       [
         "Use payment methods that fit the business.",
-        "NextSlot supports South African payment workflows across different plans, giving businesses options for bank-to-bank and online card payments.",
+        "Your plan sets the options. You connect your own account with the provider, so clients pay you directly. You can add your details when you sign up, or later in your dashboard.",
         [
-          "PayShap",
-          "Yoco card checkout",
-          "iKhokha card checkout",
-          "PayFast checkout where configured"
+          "PayShap on Starter: clients pay to your cellphone number from their banking app, and you confirm the booking once the money is in.",
+          "Yoco on Flow and Professional: clients pay by card when they book, and the booking confirms automatically.",
+          "iKhokha on Flow and Professional: clients pay by card or instant EFT when they book.",
+          "PayFast on Flow and Professional: clients pay by card or EFT when they book."
         ]
       ],
       [

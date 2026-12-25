@@ -1,9 +1,15 @@
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { BP } from "./tokens";
 import { useWindowWidth } from "./useWindowWidth";
 import { Eyebrow } from "./Eyebrow";
 import { CarouselDots } from "./CarouselDots";
 import captureImage from "../../assets/professional-using-nextslot-payment-workflow.webp";
 import seeImage from "../../assets/nextslot-dashboard-product-showcase.webp";
+import payshapLogo from "../../assets/payshap.png";
+import yocoLogo from "../../assets/Yoco.svg";
+import ikhokhaLogo from "../../assets/ikhokha.svg";
+import payfastLogo from "../../assets/Payfast.webp";
 import { Orb } from "./Orb";
 import focusImage from "../../assets/scene-beauty-treatment-room-aspiration.webp";
 
@@ -34,6 +40,14 @@ const GROUPS = [
   },
 ];
 
+const PAYMENT_LOGOS = [
+  // The PayShap mark has no wordmark, so its name is written beside it.
+  { name: "PayShap", src: payshapLogo, showName: true },
+  { name: "Yoco", src: yocoLogo },
+  { name: "iKhokha", src: ikhokhaLogo },
+  { name: "PayFast", src: payfastLogo },
+];
+
 export const FeaturesSection = () => {
   const isMobile = useWindowWidth() < BP;
   return (
@@ -45,7 +59,7 @@ export const FeaturesSection = () => {
           <h2>From every booking to a <span>clearer business.</span></h2>
           <p>Record what happens. Understand what it means. See where you could grow.</p>
         </header>
-        <div id="home-features-track" className="home-features__grid" role="region" aria-label="Three stages of how NextSlot works" tabIndex={0}>
+        <div id="home-features-track" className="home-features__grid" role="region" aria-label="Four stages of how NextSlot works" tabIndex={0}>
           {GROUPS.map(group => <article className="home-features__card" key={group.stage}>
             <div className="home-features__stage"><span>{group.stage}</span></div>
             <div className={`home-features__visual home-features__visual--${group.stage.toLowerCase()}${group.stage === "Grow" ? " home-features__visual--nexty" : " home-features__visual--image"}`}>
@@ -83,9 +97,27 @@ export const FeaturesSection = () => {
             <p>{group.description}</p>
             {group.stage === "Capture" && <p className="home-features__card-footnote"><span aria-hidden="true">*</span> Starter plan workflow.</p>}
           </article>)}
+          <article className="home-features__card">
+            <div className="home-features__stage"><span>Get paid</span></div>
+            <div className="home-features__visual">
+              <ul className="home-features__payments" aria-label="Payment options">
+                {PAYMENT_LOGOS.map(({ name, src, showName }) => (
+                  <li key={name}>
+                    <img src={src} alt={showName ? "" : name} loading="lazy" decoding="async" />
+                    {showName && <span>{name}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <h3><span>Choose</span> how clients pay you.</h3>
+            <p>PayShap on Starter. Yoco, iKhokha or PayFast on Flow and Professional.</p>
+            <Link to="/payments" className="home-features__payments-link">
+              See how payments work <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </article>
         </div>
-        <CarouselDots trackId="home-features-track" count={GROUPS.length} label="How NextSlot works" />
-        <p className="home-features__swipe-hint">Swipe to explore all three stages</p>
+        <CarouselDots trackId="home-features-track" count={GROUPS.length + 1} label="How NextSlot works" />
+        <p className="home-features__swipe-hint">Swipe to explore all four stages</p>
       </div>
     </section>
   );

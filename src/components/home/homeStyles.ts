@@ -428,8 +428,11 @@ export const HOME_STYLES = `
 
   .home-features__grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
+  }
+  @media (min-width: 1536px) {
+    .home-features__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
   .home-features__card {
