@@ -21,7 +21,7 @@
 import { useState } from "react";
 import {
   CreditCard, CheckCircle2, Clock,
-  ChevronDown, ChevronUp, AlertTriangle, ShieldCheck, ExternalLink,
+  ChevronDown, ChevronUp, AlertTriangle, ShieldCheck,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/contexts/TenantContext";
@@ -442,7 +442,6 @@ export function AdminBilling() {
                   </span>
                 ) : (
                   <>
-                    <ExternalLink className="w-4 h-4" />
                     Upgrade to {PLAN_LABELS[selectedPlan]} — R{PLAN_PRICES[selectedPlan]}/mo
                   </>
                 )}

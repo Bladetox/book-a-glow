@@ -7,7 +7,7 @@ import {
   AlertTriangle, Star, ShoppingBag, Eye,
   BarChart3, CircleDollarSign, UserPlus, UserCheck, Percent,
   XCircle, Bell, Clock, Info, X, Megaphone,
-  Loader2, ArrowRight
+  Loader2
 } from "lucide-react";
 import { useDashboardData } from "@/hooks/useSupabaseDashboard";
 import RevenueTrendCard from "@/components/admin/RevenueTrendCard";
@@ -506,7 +506,6 @@ export const AdminDashboardView = ({
                 <p className="text-[10px] text-white/30 leading-none">Open Nexty to see your business analysis</p>
               </div>
             </div>
-            <ArrowRight className="w-3.5 h-3.5 text-white/20 group-hover:text-white/50 shrink-0 transition-colors" />
           </button>
         </motion.section>
       )}
@@ -755,7 +754,6 @@ export const AdminDashboardView = ({
                       <p className="text-[10px] text-white/30">{overdueClients.length} client{overdueClients.length !== 1 ? "s" : ""} overdue</p>
                     </div>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-white/20 shrink-0" />
                 </motion.button>
                 <motion.button
                   layoutId={alertCardLayoutId("inactive_90_days")}
@@ -773,7 +771,6 @@ export const AdminDashboardView = ({
                       <p className="text-[10px] text-white/30">{inactiveClients.length} client{inactiveClients.length !== 1 ? "s" : ""} gone quiet (90+ days)</p>
                     </div>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-white/20 shrink-0" />
                 </motion.button>
               </>
             )}

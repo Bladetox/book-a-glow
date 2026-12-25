@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   TrendingUp, Users, DollarSign, Activity, Calendar,
   ArrowUpRight, ArrowDownRight, Minus, RefreshCw, BarChart2,
-  Zap, AlertCircle, ChevronRight, Target
+  Zap, AlertCircle, Target
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis,
@@ -561,7 +561,7 @@ export default function SAGrowth() {
                         <p className="text-[10px]" style={{ color: "rgba(255,255,255,0.25)" }}>left</p>
                       </div>
                       <div className="flex items-center gap-1 text-[11px] font-semibold" style={{ color: "#00c853" }}>
-                        Reach out <ChevronRight className="w-3.5 h-3.5" />
+                        Reach out
                       </div>
                     </div>
                   </div>

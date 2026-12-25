@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTenant } from "@/contexts/TenantContext";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowRight, TrendingUp, AlertTriangle, UserCheck,
+  TrendingUp, AlertTriangle, UserCheck,
   Clock, RotateCcw, Package, PlusCircle, Info,
 } from "lucide-react";
 import { useNextyInsights, NextyInsight } from "@/hooks/useNextyInsights";
@@ -268,7 +268,6 @@ export default function AdminRecommendations({ onNavigate }: { onNavigate: (view
                           className="nexty-action-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-[13px] text-[13px] font-semibold text-[#F1F0EC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300/70 focus-visible:outline-offset-2 transition-colors"
                         >
                           {ins.actionLabel}
-                          <ArrowRight size={13} className="text-[#F5CD8B]" />
                         </button>
                       </div>
                     )}

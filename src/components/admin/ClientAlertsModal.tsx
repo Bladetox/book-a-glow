@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CalendarCheck, AlertTriangle, MessageCircle, Cake, ArrowRight } from "lucide-react";
+import { X, CalendarCheck, AlertTriangle, MessageCircle, Cake } from "lucide-react";
 import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -333,7 +333,6 @@ export default function ClientAlertsModal({
                   className="flex items-center gap-1.5 text-[11px] font-semibold text-white/50 hover:text-white/80 transition-colors"
                 >
                   {ctaLabel}
-                  <ArrowRight className="w-3 h-3" />
                 </button>
               )}
             </div>

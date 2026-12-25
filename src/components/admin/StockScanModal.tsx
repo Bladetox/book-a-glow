@@ -403,7 +403,7 @@ const StockScanModal = ({ tenantId, onClose }: Props) => {
                   onClick={() => setStage("idle")}
                   className="text-xs text-white/50 hover:text-white/80 underline underline-offset-2 transition-colors"
                 >
-                  ← Try again
+                  Try again
                 </button>
               </div>
             )}
@@ -464,7 +464,7 @@ const StockScanModal = ({ tenantId, onClose }: Props) => {
                 disabled={stage === "saving"}
                 className="text-xs text-white/35 hover:text-white/60 flex items-center gap-1 transition-colors disabled:opacity-30"
               >
-                ← Rescan
+                Rescan
               </button>
               <button
                 onClick={handleImport}

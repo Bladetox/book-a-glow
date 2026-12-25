@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { BP } from "./tokens";
 import { useWindowWidth } from "./useWindowWidth";
 import { Eyebrow } from "./Eyebrow";
@@ -79,7 +78,7 @@ export const FeaturesSection = () => {
                     <p>Tuesday is your slowest day. A targeted offer to your clients could help fill those gaps.</p>
                   </div>
                   <div className="home-features__growth-action">
-                    <span>View schedule</span><span aria-hidden="true">↗</span>
+                    <span>View schedule</span>
                   </div>
                   <span className="home-features__growth-disclaimer">Illustrative insight</span>
                 </div>
@@ -112,7 +111,7 @@ export const FeaturesSection = () => {
             <h3><span>Choose</span> how clients pay you.</h3>
             <p>PayShap on Starter. Yoco, iKhokha or PayFast on Flow and Professional.</p>
             <Link to="/payments" className="home-features__payments-link">
-              See how payments work <ArrowRight size={16} aria-hidden="true" />
+              See how payments work
             </Link>
           </article>
         </div>

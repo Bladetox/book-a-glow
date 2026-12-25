@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Zap, ShieldCheck, Mail, ArrowLeft, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, Zap, ShieldCheck, Mail, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function SuperAdminLogin({ onLogin }: { onLogin: () => void }) {
   const [stage,   setStage]   = useState<"request" | "sent">("request");
@@ -100,7 +100,7 @@ export default function SuperAdminLogin({ onLogin }: { onLogin: () => void }) {
               onClick={() => { setStage("request"); setError(""); }}
               className="flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors mx-auto"
             >
-              <ArrowLeft className="w-3 h-3" /> Send again
+ Send again
             </button>
           </div>
         )}

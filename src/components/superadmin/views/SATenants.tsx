@@ -349,7 +349,7 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
             >
               {busy
                 ? <Loader2 className="w-4 h-4 animate-spin" />
-                : step === 1 ? "Next →" : <><ShieldCheck className="w-4 h-4" /> Create Tenant</>}
+                : step === 1 ? "Next" : <><ShieldCheck className="w-4 h-4" /> Create Tenant</>}
             </button>
           </div>
         </div>

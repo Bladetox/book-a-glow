@@ -33,7 +33,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { CheckCircle2, Circle, X, ExternalLink } from 'lucide-react';
+import { CheckCircle2, Circle, X } from 'lucide-react';
 import { useSetupChecklist } from '@/hooks/useSetupChecklist';
 import { SetupChecklistPaymentGate } from '@/components/admin/SetupChecklistPaymentGate';
 import { ChecklistCelebration } from '@/components/admin/ChecklistCelebration';
@@ -69,7 +69,7 @@ const GATE_ITEMS: GateItem[] = [
     key: 'hasServices',
     label: 'Tell clients what you offer',
     action: 'Services',
-    actionLabel: 'Add your services →',
+    actionLabel: 'Add your services',
     hint: 'Add the treatments or services you offer so clients can browse and book.',
   },
   // Gate 2
@@ -77,7 +77,7 @@ const GATE_ITEMS: GateItem[] = [
     key: 'hasAvailability',
     label: 'Open your doors — set your hours',
     action: 'Availability',
-    actionLabel: 'Set your hours →',
+    actionLabel: 'Set your hours',
     hint: "Add your working hours so the booking calendar knows when you're open.",
   },
   // Gate 3
@@ -85,7 +85,7 @@ const GATE_ITEMS: GateItem[] = [
     key: 'hasPricedService',
     label: 'Put a value on your work',
     action: 'Services',
-    actionLabel: 'Add pricing →',
+    actionLabel: 'Add pricing',
     hint: 'At least one service needs a price before clients can complete a booking.',
   },
   // ── Gate 4 (hasPaymentSetup / payment_setup_complete) injected as
@@ -101,7 +101,7 @@ const GATE_ITEMS: GateItem[] = [
     key: 'hasAcceptedTerms',
     label: 'Protect yourself and your clients',
     action: 'Terms & Conditions',
-    actionLabel: 'Review T&Cs →',
+    actionLabel: 'Review T&Cs',
     hint: "Clients see your T&Cs at checkout — make sure they reflect your policies.",
   },
 ];
@@ -379,7 +379,6 @@ function GateRow({
                 onClick={onWhatsApp}
                 className="inline-flex items-center gap-1 text-xs font-medium text-green-400 hover:text-green-200 underline underline-offset-2 transition-colors"
               >
-                <ExternalLink size={11} />
                 Share on WhatsApp
               </button>
             )}
@@ -392,7 +391,6 @@ function GateRow({
             onClick={() => onNavigate(action)}
             className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-200 underline underline-offset-2 transition-colors"
           >
-            <ExternalLink size={11} />
             {actionLabel}
           </button>
         )}

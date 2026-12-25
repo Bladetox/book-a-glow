@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Clock, ExternalLink } from "lucide-react";
+import { Clock } from "lucide-react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import MarketingLayout from "@/components/site/MarketingLayout";
@@ -462,7 +462,6 @@ const Resources = () => {
                       }}
                     >
                       {tool.cta}
-                      <ExternalLink style={{ height: 13, width: 13, color: C.gold }} />
                     </a>
                   </div>
                 </div>
@@ -615,7 +614,6 @@ const Resources = () => {
                     }}
                   >
                     Read on Medium
-                    <ArrowUpRight style={{ height: 13, width: 13 }} />
                   </div>
                 </div>
               </a>
@@ -712,7 +710,6 @@ const Resources = () => {
                         }}
                       >
                         Read on Medium
-                        <ArrowUpRight style={{ height: 11, width: 11 }} />
                       </div>
                     </div>
                   </a>

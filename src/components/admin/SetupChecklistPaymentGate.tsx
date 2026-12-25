@@ -41,7 +41,7 @@
  */
 
 import React, { useEffect } from 'react';
-import { CheckCircle2, Circle, ExternalLink } from 'lucide-react';
+import { CheckCircle2, Circle } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
@@ -206,8 +206,7 @@ export function SetupChecklistPaymentGate({ onNavigate }: Props) {
             onClick={() => onNavigate('Integrations')}
             className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:text-amber-200 underline underline-offset-2 transition-colors"
           >
-            <ExternalLink size={11} />
-            Go to Integrations →
+            Go to Integrations
           </button>
         )}
       </div>

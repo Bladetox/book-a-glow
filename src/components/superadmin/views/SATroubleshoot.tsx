@@ -402,7 +402,7 @@ export default function SATroubleshoot() {
                       onClick={() => { setSelected(null); setResults([]); setFixLog([]); }}
                       className="text-xs text-white/25 hover:text-white/60 transition-colors"
                     >
-                      ← Back
+                      Back
                     </button>
                   </div>
                 </div>

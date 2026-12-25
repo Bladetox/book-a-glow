@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { Loader2, ChevronRight } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -92,7 +92,6 @@ const ProactiveAlertBanner = ({
           >
             <span className="text-sm leading-none">{chip.icon}</span>
             <span className={`text-[11px] font-semibold ${chip.color}`}>{chip.label}</span>
-            <ChevronRight className={`w-3 h-3 ${chip.color} opacity-60`} />
           </motion.button>
         ))}
       </div>

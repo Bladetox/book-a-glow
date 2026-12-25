@@ -16,6 +16,6 @@ export const SpeechBubble = ({ type, speaker, label, message, action, delay }: {
       <span className="speech-bubble__label">{label}</span>
     </div>
     <p className="speech-bubble__message">“{message}”</p>
-    <div className="speech-bubble__action">{action} <span aria-hidden="true">→</span></div>
+    <div className="speech-bubble__action">{action}</div>
   </div>
 );

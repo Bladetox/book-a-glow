@@ -3,7 +3,7 @@
  * answer computed from the same model Nexty uses.
  */
 import { useState, type ReactNode } from "react";
-import { Check, Copy, ArrowRight } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { MIN_REBOOK_SAMPLE, type AnalyticsModel } from "@/lib/analytics/model";
 import { REBOOK_WINDOW_DAYS, WEEKDAY_LABELS } from "@/lib/analytics/metrics";
@@ -219,7 +219,7 @@ export const TimeSection = ({ model, nexty, onNavigate }: { model: AnalyticsMode
   const noAvailability = !t.hasAvailability;
   const setHours = onNavigate ? (
     <button type="button" onClick={() => onNavigate("Availability")} className="mt-1 inline-flex items-center gap-1 text-xs text-[#F5CD8B] hover:underline">
-      Set your open hours <ArrowRight className="w-3 h-3" aria-hidden="true" />
+      Set your open hours
     </button>
   ) : null;
 
@@ -365,7 +365,7 @@ export const ClientsSection = ({ model, nexty, onNavigate }: { model: AnalyticsM
         <Meter ratio={c.top.share} label="Top-client share" detail={`of ${rand(c.top.total)}`} />
         {onNavigate && (
           <button type="button" onClick={() => onNavigate("Client Management")} className="mt-3 inline-flex items-center gap-1 text-xs text-[#F5CD8B] hover:underline">
-            See your clients <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            See your clients
           </button>
         )}
       </ChartCard>

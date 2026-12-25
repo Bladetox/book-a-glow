@@ -39,7 +39,7 @@ const DashboardStockAlerts = ({ stockAlerts, onNavigate }: DashboardStockAlertsP
             onClick={() => onNavigate("Stock")}
             className="text-[10px] font-medium text-white/40 hover:text-white/75 transition-colors"
           >
-            Manage stock →
+            Manage stock
           </button>
         )}
       </div>

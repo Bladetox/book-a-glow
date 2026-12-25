@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, Minus, Zap, Loader2 } from "lucide-react";
+import { Check, Minus, Zap, Loader2 } from "lucide-react";
 
 // ── Plan data (mirrors Pricing.tsx exactly) ───────────────────────────────────
 const tiers = [
@@ -277,7 +277,6 @@ const TrialExpiredPaywall = ({ onSignOut }: Props) => {
                   ) : (
                     <>
                       Select {tier.name}
-                      <ArrowRight className="w-3.5 h-3.5" />
                     </>
                   )}
                 </button>

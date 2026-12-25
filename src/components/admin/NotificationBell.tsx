@@ -4,8 +4,6 @@ import {
   AlertTriangle,
   CalendarCheck,
   Cake,
-  ChevronRight,
-  ArrowRight,
   X,
 } from "lucide-react";
 import { createPortal } from "react-dom";
@@ -328,7 +326,6 @@ export function NotificationBell() {
                                   .join(", ")}
                               </p>
                             </div>
-                            <ChevronRight className="w-3.5 h-3.5 text-white/20 shrink-0 mt-1" />
                           </button>
                         )}
 
@@ -357,7 +354,6 @@ export function NotificationBell() {
                                 days)
                               </p>
                             </div>
-                            <ChevronRight className="w-3.5 h-3.5 text-white/20 shrink-0 mt-1" />
                           </button>
                         )}
 
@@ -379,7 +375,6 @@ export function NotificationBell() {
                                 ({longestInactive?.days_since_visit ?? 0} days)
                               </p>
                             </div>
-                            <ChevronRight className="w-3.5 h-3.5 text-white/20 shrink-0 mt-1" />
                           </button>
                         )}
                       </div>
@@ -468,7 +463,6 @@ export function NotificationBell() {
                                       className="shrink-0 flex items-center gap-1 text-[11px] font-semibold text-blue-400 hover:text-blue-300 bg-white/[0.06] hover:bg-white/[0.1] px-2 py-1 rounded-md border border-blue-500/20 transition-colors mt-0.5"
                                     >
                                       View
-                                      <ArrowRight className="w-3 h-3" />
                                     </button>
                                   )}
                               </div>
@@ -544,9 +538,9 @@ export function NotificationBell() {
                                       e.stopPropagation();
                                       goToBooking(n.booking_id, n.id);
                                     }}
-                                    className="shrink-0 self-center text-[11px] text-white/25 hover:text-blue-400 transition-colors"
+                                    className="shrink-0 self-center text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition-colors"
                                   >
-                                    <ArrowRight className="w-3.5 h-3.5" />
+                                    View
                                   </button>
                                 )}
                             </div>

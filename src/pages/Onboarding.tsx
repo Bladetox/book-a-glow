@@ -1066,7 +1066,6 @@ const Onboarding = () => {
               disabled={submitting}
               className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-accent transition-colors"
             >
-              <span aria-hidden="true">←</span>
               Back
             </button>
           ) : (
@@ -1081,7 +1080,6 @@ const Onboarding = () => {
               className="ml-auto flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Continue
-              <span aria-hidden="true">→</span>
             </button>
           ) : (
             <button
@@ -1097,7 +1095,6 @@ const Onboarding = () => {
               ) : (
                 <>
                   Start my free trial
-                  <span aria-hidden="true">→</span>
                 </>
               )}
             </button>

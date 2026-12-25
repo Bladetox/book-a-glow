@@ -198,7 +198,7 @@ export const EnrollModal = ({
               onClick={() => setStep(s => s - 1)}
               className="flex-1 py-3 rounded-xl border border-white/[0.08] text-white/40 text-sm font-semibold hover:bg-white/[0.04] hover:text-white/60 transition-all active:scale-[0.98]"
             >
-              ← Back
+              Back
             </button>
           )}
           {step < 2 ? (
@@ -207,7 +207,7 @@ export const EnrollModal = ({
               disabled={step === 0 && !canNext0}
               className="flex-1 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-sm font-bold hover:bg-emerald-500/25 transition-all disabled:opacity-40 active:scale-[0.98]"
             >
-              Continue →
+              Continue
             </button>
           ) : (
             <button

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { PrimaryCTA } from "@/components/home/PrimaryCTA";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -313,7 +313,6 @@ const CaseStudy = () => {
                     style={{ marginTop: 20 }}
                   >
                     Try TARA-S free
-                    <ArrowUpRight style={{ height: 14, width: 14 }} />
                   </a>
                 )}
               </div>

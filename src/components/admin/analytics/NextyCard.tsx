@@ -1,5 +1,4 @@
 /** "Nexty says" card shown at the top of an Analytics section. */
-import { ArrowRight } from "lucide-react";
 import { AdminNextyOrb } from "@/components/admin/AdminNextyOrb";
 import type { AnalyticsInsight } from "@/lib/analytics/insights";
 
@@ -27,7 +26,7 @@ export const NextySectionCard = ({
             onClick={() => onNavigate(action)}
             className="mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-lg nexty-action-btn px-3 text-xs font-semibold text-[#F5CD8B]"
           >
-            {insight.actionLabel ?? "Open"} <ArrowRight className="w-3 h-3" aria-hidden="true" />
+            {insight.actionLabel ?? "Open"}
           </button>
         )}
       </div>

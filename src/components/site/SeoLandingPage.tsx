@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import MarketingLayout from "@/components/site/MarketingLayout";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -36,7 +36,7 @@ const SeoLandingPage = ({ path }: { path:string }) => {
             <div className="seo-landing__hero-actions">
               <PrimaryCTA to="/onboarding">Start for free</PrimaryCTA>
               <PrimaryCTA to="/pricing">
-                View pricing <ArrowRight className="marketing-cta__arrow" aria-hidden="true" />
+                View pricing
               </PrimaryCTA>
             </div>
           </div>
@@ -73,7 +73,7 @@ const SeoLandingPage = ({ path }: { path:string }) => {
             <div className="seo-landing__related">
               <p style={{fontFamily:FONT_BODY,fontSize:12,fontWeight:700,color:C.text,margin:"0 0 15px"}}>Keep exploring</p>
               <div style={{display:"grid",gap:8}}>
-                {page.related.map(([label,to])=><Link key={to} to={to} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"12px 0",borderBottom:"1px solid "+C.border,color:C.text,textDecoration:"none",fontFamily:FONT_BODY,fontSize:13}}>{label}<ChevronRight size={15} color={C.gold} /></Link>)}
+                {page.related.map(([label,to])=><Link key={to} to={to} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"12px 0",borderBottom:"1px solid "+C.border,color:C.text,textDecoration:"none",fontFamily:FONT_BODY,fontSize:13}}>{label}</Link>)}
               </div>
             </div>
           </div>

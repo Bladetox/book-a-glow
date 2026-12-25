@@ -1053,9 +1053,6 @@ const MobileDayList = ({
                     </span>
                   )}
                 </div>
-
-                {/* Chevron */}
-                <ChevronRight className="w-4 h-4 opacity-20 shrink-0 self-center" />
               </motion.button>
             );
           })}

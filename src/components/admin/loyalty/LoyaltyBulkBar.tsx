@@ -96,7 +96,7 @@ const FallbackModal = ({
               <MessageCircle className="w-3.5 h-3.5" style={{ color: "#25D366" }} />
             </div>
             <span className="text-[12px] text-white/70 flex-1 truncate font-medium">{name}</span>
-            <span className="text-[10px] text-emerald-400/60 group-hover:text-emerald-400 transition-colors">Open →</span>
+            <span className="text-[10px] text-emerald-400/60 group-hover:text-emerald-400 transition-colors">Open</span>
           </a>
         ))}
       </div>

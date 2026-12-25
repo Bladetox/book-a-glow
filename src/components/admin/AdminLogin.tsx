@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, Mail, KeyRound, Loader2 } from "lucide-react";
+import { Mail, KeyRound, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 interface AdminLoginProps {
@@ -212,7 +212,6 @@ const AdminLogin = ({ onLogin }: AdminLoginProps) => {
                   </button>
                 </form>
                 <button onClick={() => { setView("login"); setError(""); }} className="text-xs text-white/30 hover:text-white/60 transition-colors flex items-center gap-1.5">
-                  <ArrowLeft className="w-3 h-3" />
                   Back to sign in
                 </button>
               </motion.div>

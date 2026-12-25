@@ -66,7 +66,7 @@ import {
   Loader2, Search, X, UserPlus,
   Download, Settings2, Save,
   Users, ChevronDown,
-  ArrowRight, TrendingUp, AlertTriangle, UserCheck, Clock, PlusCircle, ChevronUp,
+  TrendingUp, AlertTriangle, UserCheck, Clock, PlusCircle, ChevronUp,
   Bell, Tag, Sparkles, ChevronRight,
 } from "lucide-react";
 import { format, subDays, addDays } from "date-fns";
@@ -260,7 +260,6 @@ function NextyLoyaltyPanel({ onNavigate }: { onNavigate?: (view: string) => void
                           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg nexty-card text-xs font-medium text-white/70 hover:text-white/90 hover:bg-white/[0.08] transition-colors"
                         >
                           {ins.actionLabel}
-                          <ArrowRight className="w-2.5 h-2.5 opacity-50" />
                         </button>
                       )}
                       {isLong && (

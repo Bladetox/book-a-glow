@@ -111,7 +111,7 @@ const PaymentSetup = () => {
 
   const dashboardLink = tenant && (
     <a href={buildAdminUrl(tenant.id)} className={primaryButton}>
-      Go to my dashboard <span aria-hidden="true">→</span>
+      Go to my dashboard
     </a>
   );
 
