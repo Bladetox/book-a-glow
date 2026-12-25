@@ -2,6 +2,7 @@ import { FONT_BODY } from "./tokens";
 
 const ITEMS = [
   "Online bookings",
+  "Online consultations",
   "Trusted payments (PayShap, Yoco, iKhokha, PayFast)",
   "Deposits",
   "Client history",
