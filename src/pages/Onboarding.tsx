@@ -1,9 +1,24 @@
 import { useState, useMemo, useEffect, useRef, useCallback, type CSSProperties } from "react";
 import { Crown, Eye, EyeOff, Trash2, Loader2, Mail } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { businessThemes, getThemeCssVars } from "@/components/onboarding/themes";
 import { supabase } from "@/integrations/supabase/client";
 import { buildAdminUrl } from "@/lib/tenant-resolver";
+import ResendConfirmation from "@/components/onboarding/ResendConfirmation";
+import {
+  clearDraft,
+  clearPendingOnboarding,
+  createTenantFromPayload,
+  duplicateServiceIndexes,
+  pendingMetadata,
+  readDraft,
+  readPendingOnboarding,
+  saveDraft,
+  savePendingLocally,
+  type OnboardingPayload,
+  type OnboardingService as Service,
+  type PlanId,
+} from "@/lib/onboarding";
 
 const availabilityPresets = [
   {
@@ -46,14 +61,6 @@ const availabilityPresets = [
     },
   },
 ] as const;
-
-interface Service {
-  name: string;
-  price: string;
-  duration: string;
-}
-
-type PlanId = "starter" | "flow" | "professional";
 
 interface Plan {
   id: PlanId;
@@ -127,128 +134,6 @@ const PLANS: Plan[] = [
   },
 ];
 
-const PENDING_ONBOARDING_KEY = "nextslot_pending_onboarding";
-
-async function createTenant(
-  accessToken: string,
-  payload: {
-    business_name: string;
-    business_type: string;
-    theme_id: string;
-    services: Service[];
-    schedule: Record<string, string>;
-    selected_plan: PlanId;
-  }
-): Promise<string> {
-  const res = await fetch(
-    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-tenant`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-      },
-      body: JSON.stringify(payload),
-    }
-  );
-
-  const json = await res.json().catch(() => ({}));
-  
-  if (!res.ok) {
-    if (
-      res.status === 409 &&
-      typeof json.tenant_id === "string" &&
-      json.tenant_id.length > 0
-    ) {
-      return json.tenant_id;
-    }
-  
-    throw new Error(json.error ?? `Server error: ${res.status}`);
-  }
-  
-  if (
-    typeof json.tenant_id !== "string" ||
-    json.tenant_id.trim().length === 0
-  ) {
-    throw new Error("Tenant was not created successfully.");
-  }
-  
-  return json.tenant_id;
-  }
-
-async function savePendingOnboarding(
-  accessToken: string,
-  userId: string,
-  payload: {
-    business_name: string;
-    business_type: string;
-    theme_id: string;
-    services: Service[];
-    schedule: Record<string, string>;
-    selected_plan: PlanId;
-  }
-): Promise<void> {
-  const res = await fetch(
-    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/save-pending-onboarding`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
-      },
-      body: JSON.stringify({
-        user_id: userId,
-        payload,
-      }),
-    }
-  );
-
-  const json = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    throw new Error(json.error ?? `Server error: ${res.status}`);
-  }
-}
-
-async function readPendingPayload(userId: string): Promise<Record<string, unknown> | null> {
-  try {
-    const { data } = await supabase
-      .from("pending_onboarding")
-      .select("payload")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (data?.payload) {
-      return data.payload as Record<string, unknown>;
-    }
-  } catch {
-    // fall through to localStorage
-  }
-
-  const raw = localStorage.getItem(PENDING_ONBOARDING_KEY);
-  if (!raw) return null;
-
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown> & { user_id?: string };
-    if (parsed.user_id && parsed.user_id !== userId) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-async function clearPendingPayload(userId: string): Promise<void> {
-  try {
-    await supabase.from("pending_onboarding").delete().eq("user_id", userId);
-  } catch {
-    // ignore
-  }
-
-  localStorage.removeItem(PENDING_ONBOARDING_KEY);
-}
-
 const BLANK_SERVICE: Service = { name: "", price: "", duration: "30" };
 
 const scrollbarHide: CSSProperties = {
@@ -267,23 +152,53 @@ const fixedViewportStyle: CSSProperties = {
   overscrollBehavior: "contain",
 };
 
+const TOTAL_STEPS = 4;
+
+interface StepState {
+  step?: number;
+  /** True when the previous history entry is the previous step. */
+  pushed?: boolean;
+}
+
+/** True while the services are still the suggestions for the given type. */
+function hasUneditedServices(services: Service[], businessType: string | null): boolean {
+  if (services.every((s) => !s.name.trim() && !s.price)) return true;
+  const suggested = businessThemes.find((t) => t.label === businessType)?.suggestedServices;
+  return (
+    !!suggested &&
+    suggested.length === services.length &&
+    suggested.every((s, i) =>
+      s.name === services[i].name && s.price === services[i].price && s.duration === services[i].duration)
+  );
+}
+
 const Onboarding = () => {
-  const [step, setStep] = useState(1);
-  const [businessType, setBusinessType] = useState<string | null>(null);
-  const [businessName, setBusinessName] = useState("");
-  const [email, setEmail] = useState("");
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Everything except the password survives a refresh.
+  const [draft] = useState(readDraft);
+  const [showRestoredNote, setShowRestoredNote] = useState(!!draft);
+  const [businessType, setBusinessType] = useState<string | null>(draft?.businessType ?? null);
+  const [businessName, setBusinessName] = useState(draft?.businessName ?? "");
+  const [email, setEmail] = useState(draft?.email ?? "");
+  // Set when the person already has a confirmed login but no business yet.
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [services, setServices] = useState<Service[]>([{ ...BLANK_SERVICE }]);
-  const [selectedScheduleIndex, setSelectedScheduleIndex] = useState(0);
-  const [selectedPlan, setSelectedPlan] = useState<PlanId>("professional");
+  const [services, setServices] = useState<Service[]>(
+    draft?.services.length ? draft.services : [{ ...BLANK_SERVICE }]
+  );
+  const [selectedScheduleIndex, setSelectedScheduleIndex] = useState(
+    availabilityPresets[draft?.scheduleIndex ?? 0] ? draft?.scheduleIndex ?? 0 : 0
+  );
+  const [selectedPlan, setSelectedPlan] = useState<PlanId>(draft?.selectedPlan ?? "professional");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
-  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(draft?.awaitingConfirmation ?? false);
   const [finishingSetup, setFinishingSetup] = useState(false);
   const [appliedThemeStyle, setAppliedThemeStyle] = useState<CSSProperties>({});
   const rafRef = useRef<number | null>(null);
@@ -323,11 +238,84 @@ const Onboarding = () => {
     return () => document.documentElement.classList.remove("marketing-page");
   }, []);
 
+  const duplicates = useMemo(() => duplicateServiceIndexes(services), [services]);
+
+  // Each step is its own history entry, so the browser's Back button moves
+  // one step back instead of leaving the form. The password is never saved,
+  // so after a refresh step 4 falls back to step 3.
+  const { step: requestedStep, pushed } = (location.state ?? {}) as StepState;
+  const passwordReady = !!signedInEmail || (passwordValid && passwordsMatch);
+  const furthestStep =
+    !businessType || businessName.trim().length < 2
+      ? 1
+      : !services.some((s) => s.name.trim()) || duplicates.size > 0
+      ? 2
+      : !email.trim().includes("@") || !passwordReady
+      ? 3
+      : TOTAL_STEPS;
+  const step = Math.min(Math.max(requestedStep ?? draft?.step ?? 1, 1), furthestStep);
+
+  // Pin the history entry to the step actually shown. Otherwise a restored
+  // step 4 would jump forward by itself while the password is being retyped.
+  useEffect(() => {
+    if (requestedStep === step) return;
+    navigate(
+      { pathname: location.pathname, search: location.search },
+      { state: { step, pushed: false } satisfies StepState, replace: true },
+    );
+  }, [requestedStep, step, navigate, location.pathname, location.search]);
+
+  const goToStep = (next: number) => {
+    navigate(
+      { pathname: location.pathname, search: location.search },
+      { state: { step: next, pushed: next > step } satisfies StepState, replace: next <= step },
+    );
+  };
+
+  const goBack = () => {
+    if (pushed && requestedStep === step) navigate(-1);
+    else goToStep(step - 1);
+  };
+
+  useEffect(() => {
+    document.getElementById("ob-scroll")?.scrollTo?.({ top: 0 });
+  }, [step]);
+
+  useEffect(() => {
+    if (redirectedRef.current || (!businessType && !businessName)) return;
+    saveDraft({
+      step, businessType, businessName, email, services,
+      scheduleIndex: selectedScheduleIndex, selectedPlan, awaitingConfirmation,
+    });
+  }, [step, businessType, businessName, email, services, selectedScheduleIndex, selectedPlan, awaitingConfirmation]);
+
+  const startOver = () => {
+    clearDraft();
+    setShowRestoredNote(false);
+    setBusinessType(null);
+    setBusinessName("");
+    setServices([{ ...BLANK_SERVICE }]);
+    setSelectedScheduleIndex(0);
+    setSelectedPlan("professional");
+    setTermsAccepted(false);
+    setSubmitError(null);
+    if (!signedInEmail) setEmail("");
+    goToStep(1);
+  };
+
+  const switchAccount = async () => {
+    await supabase.auth.signOut();
+    setSignedInEmail(null);
+    setEmail("");
+    setPassword("");
+    setConfirmPassword("");
+  };
+
   const finishTenantSetup = useCallback(
-    async (session: {
-      access_token: string;
-      user: { id: string; email?: string | null };
-    }) => {
+    async (
+      session: { access_token: string; user: { id: string; email?: string | null } },
+      freshPayload?: OnboardingPayload,
+    ) => {
       if (creatingTenantRef.current || redirectedRef.current) return;
 
       creatingTenantRef.current = true;
@@ -351,25 +339,27 @@ const Onboarding = () => {
           return;
         }
 
-        const pending = await readPendingPayload(session.user.id);
+        const pending = freshPayload ?? (await readPendingOnboarding(session.user.id));
 
         if (!pending) {
+          // Confirmed, but nothing saved: let them fill the form in without
+          // asking for a second account.
+          setSignedInEmail(session.user.email ?? "");
+          setAwaitingConfirmation(false);
           setFinishingSetup(false);
           creatingTenantRef.current = false;
           return;
         }
 
-        const tenantId = await createTenant(
-          session.access_token,
-          pending as Parameters<typeof createTenant>[1]
-        );
-
-        await clearPendingPayload(session.user.id);
+        const tenantId = await createTenantFromPayload(session.access_token, pending);
 
         redirectedRef.current = true;
+        await clearPendingOnboarding(session.user.id);
         window.location.href = buildAdminUrl(tenantId);
       } catch (err) {
         creatingTenantRef.current = false;
+        setSignedInEmail(session.user.email ?? "");
+        setAwaitingConfirmation(false);
         setFinishingSetup(false);
         setSubmitError(
           err instanceof Error ? err.message : "Setup failed. Please contact support."
@@ -402,7 +392,10 @@ const Onboarding = () => {
         } = await supabase.auth.getSession();
 
         if (!session?.user) return;
-        if (session.user.email) setEmail(session.user.email);
+        if (session.user.email) {
+          setEmail(session.user.email);
+          setSignedInEmail(session.user.email);
+        }
         if (session.access_token) await finishTenantSetup(session);
       } catch {
         //
@@ -410,20 +403,16 @@ const Onboarding = () => {
     })();
   }, [finishTenantSetup]);
 
-  const canProceed = useMemo(() => {
-    if (step === 1) return businessType !== null && businessName.trim().length >= 2;
-    if (step === 2) return services.some((s) => s.name.trim());
-    if (step === 3) return email.trim().includes("@") && passwordValid && passwordsMatch;
-    if (step === 4) return termsAccepted;
-    return true;
-  }, [step, businessType, businessName, services, email, passwordValid, passwordsMatch, termsAccepted]);
+  const canProceed = step < TOTAL_STEPS ? step < furthestStep : termsAccepted;
 
   const handleSelectBusinessType = (label: string) => {
+    if (label === businessType) return;
     const theme = businessThemes.find((t) => t.label === label);
-    setBusinessType(label);
-    if (theme) {
+    // Only swap in new suggestions if the person hasn't typed their own.
+    if (theme && hasUneditedServices(services, businessType)) {
       setServices(theme.suggestedServices.map((s) => ({ ...s })));
     }
+    setBusinessType(label);
   };
 
   const addService = () => setServices([...services, { ...BLANK_SERVICE }]);
@@ -444,7 +433,7 @@ const Onboarding = () => {
     setSubmitError(null);
 
     try {
-      const pendingPayload = {
+      const pendingPayload: OnboardingPayload = {
         business_name: businessName.trim(),
         business_type: businessType ?? "General",
         theme_id: active?.label.toLowerCase().replace(/\s+/g, "_") ?? "standard",
@@ -453,6 +442,14 @@ const Onboarding = () => {
         selected_plan: selectedPlan,
       };
 
+      const {
+        data: { session: currentSession },
+      } = await supabase.auth.getSession();
+      if (signedInEmail !== null && currentSession) {
+        await finishTenantSetup(currentSession, pendingPayload);
+        return;
+      }
+
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -460,14 +457,13 @@ const Onboarding = () => {
           emailRedirectTo: `${window.location.origin}/login`,
           data: {
             full_name: businessName.trim(),
+            // Lets the email link finish setup on any device.
+            ...pendingMetadata(pendingPayload),
           },
         },
       });
 
-      if (signUpError) {
-        localStorage.removeItem(PENDING_ONBOARDING_KEY);
-        throw signUpError;
-      }
+      if (signUpError) throw signUpError;
 
       if (!data.user?.id) {
         throw new Error("Signup succeeded but no user was returned.");
@@ -476,30 +472,18 @@ const Onboarding = () => {
       const isRepeatedSignup =
         data.user.identities !== undefined && data.user.identities.length === 0;
       if (isRepeatedSignup) {
-        localStorage.removeItem(PENDING_ONBOARDING_KEY);
         throw new Error(
           "An account with this email already exists. Please log in instead."
         );
       }
 
       if (data.session?.access_token) {
-        try {
-          await savePendingOnboarding(data.session.access_token, data.user.id, pendingPayload);
-        } catch {
-          localStorage.setItem(
-            PENDING_ONBOARDING_KEY,
-            JSON.stringify({ ...pendingPayload, user_id: data.user.id })
-          );
-        }
-        await finishTenantSetup(data.session);
+        savePendingLocally(data.user.id, pendingPayload);
+        await finishTenantSetup(data.session, pendingPayload);
         return;
       }
 
-      localStorage.setItem(
-        PENDING_ONBOARDING_KEY,
-        JSON.stringify({ ...pendingPayload, user_id: data.user.id })
-      );
-
+      savePendingLocally(data.user.id, pendingPayload);
       setAwaitingConfirmation(true);
     } catch (err: unknown) {
       setSubmitError(
@@ -509,8 +493,6 @@ const Onboarding = () => {
       setSubmitting(false);
     }
   };
-
-  const totalSteps = 4;
 
   if (finishingSetup) {
     return (
@@ -562,10 +544,26 @@ const Onboarding = () => {
                 <span className="text-foreground font-medium">{businessName}</span>.
               </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Your business details are saved. Once you confirm your email, your booking
-              page will be ready immediately.
+            <p className="text-sm text-muted-foreground max-w-sm">
+              You can open the link on any device. After that, connect your payments
+              from the dashboard to start taking bookings.
             </p>
+            <ResendConfirmation email={email} />
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  setAwaitingConfirmation(false);
+                  goToStep(3);
+                }}
+                className="min-h-11 font-medium underline underline-offset-4"
+              >
+                Wrong email? Change it
+              </button>
+              <Link to="/login" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+                Already confirmed? Log in
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -592,7 +590,7 @@ const Onboarding = () => {
 
           {/* Step progress */}
           <div className="flex items-center gap-2">
-            {Array.from({ length: totalSteps }, (_, i) => (
+            {Array.from({ length: TOTAL_STEPS }, (_, i) => (
               <div
                 key={i}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
@@ -607,7 +605,7 @@ const Onboarding = () => {
           </div>
 
           <span className="text-xs text-muted-foreground tabular-nums">
-            {step} / {totalSteps}
+            {step} / {TOTAL_STEPS}
           </span>
         </div>
       </div>
@@ -619,6 +617,29 @@ const Onboarding = () => {
         style={scrollbarHide}
       >
         <div className="max-w-2xl mx-auto px-4 py-8 pb-32">
+
+          {submitError && (
+            <div role="alert" className="mb-6 rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3">
+              <p className="text-sm text-destructive">
+                {submitError}
+                {/already exists/i.test(submitError) && (
+                  <>
+                    {" "}
+                    <Link to="/login" className="font-medium underline underline-offset-2">Log in</Link>
+                  </>
+                )}
+              </p>
+            </div>
+          )}
+
+          {showRestoredNote && !submitError && (
+            <p className="mb-6 text-sm text-muted-foreground">
+              We kept your progress.{" "}
+              <button type="button" onClick={startOver} className="min-h-6 font-medium text-foreground underline underline-offset-2">
+                Start over
+              </button>
+            </p>
+          )}
 
           {/* ── STEP 1: Business type + name ── */}
           {step === 1 && (
@@ -719,8 +740,18 @@ const Onboarding = () => {
                       value={service.name}
                       onChange={(e) => updateService(i, "name", e.target.value)}
                       placeholder="Service name (e.g. Full Set)"
+                      aria-label={`Service ${i + 1} name`}
+                      aria-invalid={duplicates.has(i)}
+                      aria-describedby={duplicates.has(i) ? `service-${i}-duplicate` : undefined}
                       className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 placeholder:text-muted-foreground"
                     />
+
+                    {duplicates.has(i) && (
+                      <p id={`service-${i}-duplicate`} role="alert" className="text-xs text-destructive">
+                        You already have a service with this name. Give each one its own name, for
+                        example "{service.name.trim()} (long)".
+                      </p>
+                    )}
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="relative">
@@ -798,7 +829,9 @@ const Onboarding = () => {
               <div className="space-y-1">
                 <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
                 <p className="text-sm text-muted-foreground">
-                  Your booking page will be live the moment you confirm your email.
+                  {signedInEmail
+                    ? "Your email is already confirmed."
+                    : "We'll email you a link to confirm. After that, connect your payments to start taking bookings."}
                 </p>
               </div>
 
@@ -814,7 +847,22 @@ const Onboarding = () => {
                 style={{ display: "none" }}
               />
 
-              <div className="space-y-4">
+              {signedInEmail && (
+                <div className="rounded-lg border border-border bg-card p-4 text-sm">
+                  <p>
+                    You're logged in as <span className="font-medium">{signedInEmail}</span>.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={switchAccount}
+                    className="mt-2 min-h-6 font-medium underline underline-offset-2"
+                  >
+                    Use a different account
+                  </button>
+                </div>
+              )}
+
+              {!signedInEmail && (<div className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium" htmlFor="ob-email">
                     Email address
@@ -903,7 +951,7 @@ const Onboarding = () => {
                     <p className="text-xs text-destructive">Passwords don't match.</p>
                   )}
                 </div>
-              </div>
+              </div>)}
             </div>
           )}
 
@@ -1001,12 +1049,6 @@ const Onboarding = () => {
                   . Your {activePlan.trial} starts now — no card required.
                 </span>
               </label>
-
-              {submitError && (
-                <div className="rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3">
-                  <p className="text-sm text-destructive">{submitError}</p>
-                </div>
-              )}
             </div>
           )}
         </div>
@@ -1017,7 +1059,9 @@ const Onboarding = () => {
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
           {step > 1 ? (
             <button
-              onClick={() => setStep(step - 1)}
+              type="button"
+              onClick={goBack}
+              disabled={submitting}
               className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium hover:bg-accent transition-colors"
             >
               <span aria-hidden="true">←</span>
@@ -1027,9 +1071,10 @@ const Onboarding = () => {
             <div />
           )}
 
-          {step < totalSteps ? (
+          {step < TOTAL_STEPS ? (
             <button
-              onClick={() => setStep(step + 1)}
+              type="button"
+              onClick={() => goToStep(step + 1)}
               disabled={!canProceed}
               className="ml-auto flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >

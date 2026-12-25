@@ -72,6 +72,18 @@ function phaseLabel(phase: SubmitPhase, cur: string, amount: number, choice: Pay
   }
 }
 
+const PAYMENTS_NOT_SET_UP = "payments_not_set_up";
+
+/** The checkout function's own reason, which supabase-js hides behind a generic message. */
+async function checkoutErrorMessage(error: unknown): Promise<string> {
+  const { context, message } = (error ?? {}) as { context?: unknown; message?: string };
+  if (context instanceof Response) {
+    const body = await context.clone().json().catch(() => null);
+    if (/not configured/i.test(body?.error ?? "")) return PAYMENTS_NOT_SET_UP;
+  }
+  return message ?? "Payment gateway error.";
+}
+
 function friendlyBookingError(err: unknown): string {
   const raw: string = (err as { message?: string } | null)?.message ?? "";
   if (/time.*already booked|slot.*taken|no longer available|is not available/i.test(raw))
@@ -84,6 +96,8 @@ function friendlyBookingError(err: unknown): string {
     return "It looks like this booking already exists. Please contact us if you need help.";
   if (/Could not resolve staff/i.test(raw))
     return "We couldn't load the booking details. Please refresh and try again.";
+  if (raw === PAYMENTS_NOT_SET_UP)
+    return "This business can't take online payments yet, so your booking isn't confirmed. Please contact them directly to book.";
   if (/Payment gateway/i.test(raw))
     return "We couldn't connect to the payment gateway. Please try again in a moment.";
   return "Something went wrong while placing your booking. Please try again or contact us directly.";
@@ -550,7 +564,7 @@ const ReviewStep = ({
           payment_type: paymentChoice === "full" ? "full" : "deposit",
         },
       });
-      if (initErr || !initData?.redirectUrl) throw new Error(initErr?.message ?? "Payment gateway error.");
+      if (initErr || !initData?.redirectUrl) throw new Error(await checkoutErrorMessage(initErr));
       window.location.href = initData.redirectUrl;
 
     } catch (err) {

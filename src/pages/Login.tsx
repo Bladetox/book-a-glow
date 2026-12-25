@@ -6,66 +6,27 @@ import { supabase } from "@/integrations/supabase/client";
 import SiteHeader from "@/components/site/SiteHeader";
 import { C, FONT_BODY, FONT_DISPLAY } from "@/components/home/tokens";
 import { HOME_STYLES } from "@/components/home/homeStyles";
+import ResendConfirmation from "@/components/onboarding/ResendConfirmation";
+import { buildAdminUrl } from "@/lib/tenant-resolver";
 import {
-  buildAdminUrl,
-  edgeFunctionUrl,
-  edgeFunctionHeaders,
-} from "@/lib/tenant-resolver";
+  clearPendingOnboarding,
+  createTenantFromPayload,
+  readPendingOnboarding,
+} from "@/lib/onboarding";
 
-const PENDING_ONBOARDING_KEY = "nextslot_pending_onboarding";
 type ViewMode = "login" | "forgot";
 
-async function completePendingOnboarding(
-  accessToken: string,
-  userId: string,
-): Promise<string | null> {
-  try {
-    let pending: Record<string, unknown> | null = null;
+/**
+ * What happened after signing in: on the way to the dashboard, the business
+ * could not be created, there is no business and nothing saved to build one
+ * from, or another call is already handling it.
+ */
+type SetupResult = "redirected" | "failed" | "no-details" | "busy";
 
-    const { data: dbRow } = await supabase
-      .from("pending_onboarding")
-      .select("payload")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    if (dbRow?.payload) {
-      pending = dbRow.payload as Record<string, unknown>;
-    } else {
-      const raw = localStorage.getItem(PENDING_ONBOARDING_KEY);
-      if (raw) {
-        try {
-          pending = JSON.parse(raw) as Record<string, unknown>;
-        } catch {
-          pending = null;
-        }
-      }
-    }
-
-    if (!pending?.business_name) return null;
-
-    const res = await fetch(edgeFunctionUrl("create-tenant"), {
-      method: "POST",
-      headers: edgeFunctionHeaders(accessToken),
-      body: JSON.stringify(pending),
-    });
-
-    let json: { tenant_id?: string; error?: string } = {};
-    try {
-      json = await res.json();
-    } catch {
-      return null;
-    }
-
-    if ((res.ok || res.status === 409) && json.tenant_id) {
-      await supabase.from("pending_onboarding").delete().eq("user_id", userId);
-      localStorage.removeItem(PENDING_ONBOARDING_KEY);
-      return json.tenant_id;
-    }
-
-    return null;
-  } catch {
-    return null;
-  }
+/** Supabase reports a used or expired email link in the URL fragment. */
+function linkProblemFromUrl(): boolean {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  return params.has("error_code") || params.has("error");
 }
 
 const inputStyle = {
@@ -99,25 +60,21 @@ const Login = () => {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [retryUserId, setRetryUserId] = useState<string | null>(null);
-  const [retryAccessToken, setRetryAccessToken] = useState<string | null>(null);
+  const [setupFailed, setSetupFailed] = useState(false);
+  const [needsDetails, setNeedsDetails] = useState(false);
+  const [canResend, setCanResend] = useState(false);
+  const [linkProblem, setLinkProblem] = useState(linkProblemFromUrl);
 
   const redirectedRef = useRef(false);
   const activationInFlightRef = useRef(false);
 
-  const redirectToTenant = async (accessToken: string, userId: string) => {
-    if (redirectedRef.current || activationInFlightRef.current) return;
+  const redirectToTenant = async (accessToken: string, userId: string): Promise<SetupResult> => {
+    if (redirectedRef.current) return "redirected";
+    if (activationInFlightRef.current) return "busy";
 
     activationInFlightRef.current = true;
 
     try {
-      const pendingTenantId = await completePendingOnboarding(accessToken, userId);
-      if (pendingTenantId) {
-        redirectedRef.current = true;
-        window.location.href = buildAdminUrl(pendingTenantId);
-        return;
-      }
-
       const { data: roles } = await supabase
         .from("user_roles")
         .select("role, tenant_id")
@@ -131,7 +88,7 @@ const Login = () => {
       if (adminRole?.tenant_id) {
         redirectedRef.current = true;
         window.location.href = buildAdminUrl(adminRole.tenant_id);
-        return;
+        return "redirected";
       }
 
       const { data: profile } = await supabase
@@ -146,7 +103,24 @@ const Login = () => {
       ) {
         redirectedRef.current = true;
         window.location.href = buildAdminUrl(profile.tenant_id);
+        return "redirected";
       }
+
+      const pending = await readPendingOnboarding(userId);
+      if (!pending) {
+        setNeedsDetails(true);
+        return "no-details";
+      }
+
+      const tenantId = await createTenantFromPayload(accessToken, pending);
+      redirectedRef.current = true;
+      await clearPendingOnboarding(userId);
+      window.location.href = buildAdminUrl(tenantId);
+      return "redirected";
+    } catch (err) {
+      setSetupFailed(true);
+      setError(err instanceof Error ? err.message : "We couldn't finish setting up your business.");
+      return "failed";
     } finally {
       activationInFlightRef.current = false;
     }
@@ -189,10 +163,18 @@ const Login = () => {
     })();
   }, []);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const resetMessages = () => {
     setError("");
     setSuccess("");
+    setSetupFailed(false);
+    setNeedsDetails(false);
+    setCanResend(false);
+    setLinkProblem(false);
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    resetMessages();
     setLoading(true);
 
     let redirecting = false;
@@ -202,7 +184,12 @@ const Login = () => {
         await supabase.auth.signInWithPassword({ email, password });
 
       if (signInError) {
-        setError(signInError.message);
+        if (signInError.code === "email_not_confirmed" || /not confirmed/i.test(signInError.message)) {
+          setError("Please confirm your email first. Open the link we sent you, or ask for a new one.");
+          setCanResend(true);
+        } else {
+          setError(signInError.message);
+        }
         return;
       }
 
@@ -214,32 +201,9 @@ const Login = () => {
         return;
       }
 
-      await redirectToTenant(accessToken, user.id);
-
-      if (redirectedRef.current) {
-        redirecting = true;
-        return;
-      }
-
-      const { data: pendingRow } = await supabase
-        .from("pending_onboarding")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (pendingRow) {
-        setRetryUserId(user.id);
-        setRetryAccessToken(accessToken);
-        setError(
-          "We couldn't finish setting up your account. You're still signed in — tap Retry setup below.",
-        );
-        return;
-      }
-
-      await supabase.auth.signOut();
-      setError(
-        "No business setup was found for this account. Please start onboarding again.",
-      );
+      const result = await redirectToTenant(accessToken, user.id);
+      // "busy": the sign-in listener got there first and shows the outcome.
+      redirecting = result === "redirected";
     } catch {
       setError("An unexpected error occurred. Please try again.");
     } finally {
@@ -248,19 +212,17 @@ const Login = () => {
   };
 
   const handleRetrySetup = async () => {
-    if (!retryUserId || !retryAccessToken) return;
-
-    setError("");
+    resetMessages();
     setLoading(true);
-    redirectedRef.current = false;
-
     try {
-      await redirectToTenant(retryAccessToken, retryUserId);
-      if (!redirectedRef.current) {
-        setError(
-          "Still couldn't finish setup. Please contact support if this keeps happening.",
-        );
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) {
+        setError("Please sign in again to finish setup.");
+        return;
       }
+      await redirectToTenant(session.access_token, session.user.id);
     } finally {
       if (!redirectedRef.current) setLoading(false);
     }
@@ -391,6 +353,13 @@ const Login = () => {
                   : "Enter your email and we'll send you a reset link."}
               </p>
 
+              {linkProblem && view === "login" && (
+                <div role="alert" style={{ fontSize: 14, color: C.text, marginBottom: 20, fontFamily: FONT_BODY }}>
+                  That link has expired or was already used. Try signing in below. If your email still
+                  needs confirming, we'll offer you a new link.
+                </div>
+              )}
+
               <form
                 style={{ display: "flex", flexDirection: "column", gap: 16 }}
                 onSubmit={view === "login" ? handleLogin : handleForgotPassword}
@@ -404,9 +373,7 @@ const Login = () => {
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
-                      setError("");
-                      setRetryUserId(null);
-                      setRetryAccessToken(null);
+                      resetMessages();
                     }}
                     placeholder="you@example.com"
                     style={inputStyle}
@@ -426,9 +393,7 @@ const Login = () => {
                       value={password}
                       onChange={(e) => {
                         setPassword(e.target.value);
-                        setError("");
-                        setRetryUserId(null);
-                        setRetryAccessToken(null);
+                        resetMessages();
                       }}
                       placeholder="Enter your password"
                       style={inputStyle}
@@ -440,12 +405,12 @@ const Login = () => {
                 )}
 
                 {error && (
-                  <p style={{ fontSize: 13, color: "#ff5757", textAlign: "center", fontFamily: FONT_BODY }}>
+                  <p role="alert" style={{ fontSize: 13, color: "#c62828", textAlign: "center", fontFamily: FONT_BODY }}>
                     {error}
                   </p>
                 )}
 
-                {retryUserId && retryAccessToken && (
+                {setupFailed && (
                   <button
                     type="button"
                     onClick={handleRetrySetup}
@@ -467,6 +432,20 @@ const Login = () => {
                     Retry setup
                   </button>
                 )}
+
+                {needsDetails && (
+                  <div role="alert" style={{ fontSize: 14, color: C.text, textAlign: "center", fontFamily: FONT_BODY }}>
+                    <p>You're logged in, but there is no business on this account yet.</p>
+                    <Link
+                      to="/onboarding"
+                      style={{ display: "inline-block", padding: "12px 0", fontWeight: 700, textDecoration: "underline" }}
+                    >
+                      Set up your business
+                    </Link>
+                  </div>
+                )}
+
+                {canResend && <ResendConfirmation email={email} />}
 
                 {success && (
                   <p style={{ fontSize: 13, color: C.gold, textAlign: "center", fontFamily: FONT_BODY }}>
@@ -506,10 +485,7 @@ const Login = () => {
                 type="button"
                 onClick={() => {
                   setView(view === "login" ? "forgot" : "login");
-                  setError("");
-                  setSuccess("");
-                  setRetryUserId(null);
-                  setRetryAccessToken(null);
+                  resetMessages();
                 }}
                 style={{
                   width: "100%",
