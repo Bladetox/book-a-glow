@@ -10,7 +10,7 @@ import {
   LoyaltyIcon,
   InsightsIcon,
   NextyIcon,
-} from "./ProofTickerIcons";
+} from "@/components/icons/FeatureIcons";
 
 const ITEMS = [
   { label: "Online bookings", Icon: BookingIcon },

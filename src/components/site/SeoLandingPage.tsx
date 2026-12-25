@@ -8,6 +8,7 @@ import { Orb } from "@/components/home/Orb";
 import { C, FONT_BODY, FONT_DISPLAY } from "@/components/home/tokens";
 import seoPages from "@/data/seo-pages.json";
 import pageContent from "@/data/seo-content.json";
+import { PAGE_ICONS, SECTION_ICONS } from "@/components/site/featurePageIcons";
 import { usePageSEO } from "@/hooks/usePageSEO";
 
 type PageData = { title:string; description:string; indexable:boolean; eyebrow?:string; h1?:string; intro?:string; schema?:string };
@@ -49,9 +50,11 @@ const SeoLandingPage = ({ path }: { path:string }) => {
         <section className="seo-landing__details">
           <div className="seo-landing__details-inner">
             <div style={{display:"grid",gap:16}}>
-              {page.sections.map((section,index)=>(
+              {page.sections.map((section,index)=>{
+                const SectionIcon = SECTION_ICONS[path]?.[index];
+                return (
                 <article key={section[0]} className={`seo-landing__detail-row${index===page.sections.length-1?" is-last":""}`}>
-                  <div style={{fontFamily:FONT_DISPLAY,fontSize:18,color:C.gold,paddingTop:2}}>{String(index+1).padStart(2,"0")}</div>
+                  <div style={{fontFamily:FONT_DISPLAY,fontSize:18,color:C.gold,paddingTop:2}}>{SectionIcon ? <SectionIcon size={44} /> : String(index+1).padStart(2,"0")}</div>
                   <div>
                     <h2 style={{fontFamily:FONT_DISPLAY,fontSize:"clamp(22px,2.7vw,32px)",lineHeight:1.15,color:C.text,margin:"0 0 12px"}}>{section[0]}</h2>
                     <p style={{fontFamily:FONT_BODY,fontSize:15,lineHeight:1.75,color:C.muted,maxWidth:760,margin:"0 0 18px"}}>{section[1]}</p>
@@ -66,7 +69,8 @@ const SeoLandingPage = ({ path }: { path:string }) => {
                     )}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -83,7 +87,7 @@ const SeoLandingPage = ({ path }: { path:string }) => {
             <div className="seo-landing__related">
               <p style={{fontFamily:FONT_BODY,fontSize:12,fontWeight:700,color:C.text,margin:"0 0 15px"}}>Keep exploring</p>
               <div style={{display:"grid",gap:8}}>
-                {page.related.map(([label,to])=><Link key={to} to={to} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"12px 0",borderBottom:"1px solid "+C.border,color:C.text,textDecoration:"none",fontFamily:FONT_BODY,fontSize:13}}>{label}</Link>)}
+                {page.related.map(([label,to])=>{ const PageIcon = PAGE_ICONS[to]; return <Link key={to} to={to} style={{display:"flex",alignItems:"center",gap:12,padding:"12px 0",borderBottom:"1px solid "+C.border,color:C.text,textDecoration:"none",fontFamily:FONT_BODY,fontSize:13}}>{PageIcon && <PageIcon size={24} />}{label}</Link>; })}
               </div>
             </div>
           </div>

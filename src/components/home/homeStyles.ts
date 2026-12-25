@@ -93,7 +93,6 @@ export const HOME_STYLES = `
 
   /* Slower than the old 28s because the icons make the track longer; same pace on screen. */
   .proof-track { animation: proofScroll 32s linear infinite; }
-  .proof-icon { width: 26px; height: 26px; flex-shrink: 0; }
   .proof-track:hover { animation-play-state: paused; }
 
   @media (prefers-reduced-motion: reduce) {

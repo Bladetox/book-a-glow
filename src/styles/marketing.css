@@ -177,7 +177,7 @@
 .seo-landing__related { padding: 32px; border: 1px solid rgba(126, 96, 58, 0.24); border-radius: 14px; background: #FAF7F1; box-shadow: 0 4px 20px rgba(66, 48, 27, 0.04); }
 .seo-landing__related > p { margin: 0 0 16px; color: #000; font: 700 12px/1.4 'Inter', sans-serif; letter-spacing: 0.05em; text-transform: uppercase; }
 .seo-landing__related > div { display: grid; gap: 0; }
-.seo-landing__related a { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(126, 96, 58, 0.16); color: #000; font: 400 14px/1.4 'Inter', sans-serif; text-decoration: none; transition: padding-left 0.2s ease; }
+.seo-landing__related a { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid rgba(126, 96, 58, 0.16); color: #000; font: 400 14px/1.4 'Inter', sans-serif; text-decoration: none; transition: padding-left 0.2s ease; }
 .seo-landing__related a:hover { padding-left: 8px; }
 .seo-landing__related a:last-child { border-bottom: 0; }
 .seo-landing__related a svg { flex: 0 0 auto; }

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, ChartNoAxesCombined, CreditCard, Users, Workflow } from "lucide-react";
+import { CalendarCheck, ChartNoAxesCombined, CreditCard, Users, Workflow } from "lucide-react";
 
 const ITEMS = [
   { id: "who-its-for", label: "Who it's for", Icon: Users },
   { id: "how-nextslot-works", label: "How it works", Icon: Workflow },
   { id: "results", label: "Results", Icon: ChartNoAxesCombined },
   { id: "pricing-preview", label: "Pricing", Icon: CreditCard },
-  { id: "get-started", label: "Get started", Icon: ArrowUpRight },
+  { id: "get-started", label: "Get started", Icon: CalendarCheck },
 ];
 type HomeJourneyNavProps = { enabled: boolean };
 
