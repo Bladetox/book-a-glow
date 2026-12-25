@@ -431,8 +431,16 @@ export const HOME_STYLES = `
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 22px;
   }
-  @media (min-width: 1536px) {
+  /* Five cards: two per row on tablets, three then two on laptops, with the short row centred. */
+  @media (min-width: 768px) {
     .home-features__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .home-features__card { grid-column: span 2; }
+    .home-features__card:nth-child(5) { grid-column: 2 / span 2; }
+  }
+  @media (min-width: 1200px) {
+    .home-features__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .home-features__card:nth-child(4) { grid-column: 2 / span 2; }
+    .home-features__card:nth-child(5) { grid-column: 4 / span 2; }
   }
 
   .home-features__card {

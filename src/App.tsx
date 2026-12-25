@@ -37,6 +37,7 @@ const ClientManagement = lazy(() => import("./pages/ClientManagement"));
 const BusinessAnalytics = lazy(() => import("./pages/BusinessAnalytics"));
 const MobileServiceBusinesses = lazy(() => import("./pages/MobileServiceBusinesses"));
 const Payments = lazy(() => import("./pages/Payments"));
+const ConsultationForms = lazy(() => import("./pages/ConsultationForms"));
 const BusinessGrowth = lazy(() => import("./pages/BusinessGrowth"));
 
 const queryClient = new QueryClient();
@@ -106,6 +107,7 @@ const MarketingRoutes = () => (
         <Route path="/business-analytics" element={<><SEO path="/business-analytics" /><BusinessAnalytics /></>} />
         <Route path="/mobile-service-businesses" element={<><SEO path="/mobile-service-businesses" /><MobileServiceBusinesses /></>} />
         <Route path="/payments" element={<><SEO path="/payments" /><Payments /></>} />
+        <Route path="/consultation-forms" element={<><SEO path="/consultation-forms" /><ConsultationForms /></>} />
         <Route path="/business-growth" element={<><SEO path="/business-growth" /><BusinessGrowth /></>} />
         <Route path="/admin" element={<Navigate to="/login" replace />} />
         <Route path="/superadmin" element={<><SEO path="/superadmin" /><SuperAdmin /></>} />

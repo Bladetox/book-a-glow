@@ -865,3 +865,58 @@ html.marketing-page::-webkit-scrollbar, html.marketing-page *::-webkit-scrollbar
   text-underline-offset: 4px;
 }
 .home-features__payments-link:focus-visible { outline: 2px solid #94672F; outline-offset: 3px; border-radius: 4px; }
+
+/* Outside source under a section on the SEO landing pages. */
+.seo-landing__source { max-width: 760px; margin-top: 20px; }
+.seo-landing__source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #7A5324;
+  font: 600 15px/1.4 'Inter', sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.seo-landing__source a:focus-visible { outline: 2px solid #94672F; outline-offset: 3px; border-radius: 4px; }
+.seo-landing__detail-row .seo-landing__source p { margin: 4px 0 0; font-size: 13px; }
+
+/* Example consultation form in the homepage How It Works card. */
+.home-features__visual--form { display: flex !important; align-items: center !important; justify-content: center !important; }
+.home-features__form {
+  box-sizing: border-box;
+  width: calc(100% - 28px);
+  max-width: 380px;
+  padding: 14px 16px 10px;
+  border: 1px solid rgba(126,96,58,.22);
+  border-radius: 12px;
+  background: #FFFDFA;
+  box-shadow: 0 8px 22px rgba(66,48,27,.09);
+}
+.home-features__form strong { display: block; margin-bottom: 4px; color: #191714; font: 700 13px/1.3 'Montserrat', sans-serif; }
+.home-features__form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(126,96,58,.16);
+  color: #51483D;
+  font: 400 12px/1.35 'Inter', sans-serif;
+}
+.home-features__form-answer {
+  flex: 0 0 auto;
+  min-width: 34px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F0E6D7;
+  color: #191714;
+  font-weight: 600;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .home-features__form { padding: 9px 13px 7px; }
+  .home-features__form-row { padding: 5px 0; font-size: 11.5px; line-height: 1.3; }
+  .home-features__form-answer { padding: 2px 9px; }
+  .home-features__form .home-features__growth-disclaimer { margin-top: 6px; }
+  .home-features__growth-insight-header { margin-bottom: 8px; }
+}

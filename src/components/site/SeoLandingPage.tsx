@@ -11,7 +11,9 @@ import pageContent from "@/data/seo-content.json";
 import { usePageSEO } from "@/hooks/usePageSEO";
 
 type PageData = { title:string; description:string; indexable:boolean; eyebrow?:string; h1?:string; intro?:string; schema?:string };
-type Section = [string,string,string[]];
+/** An outside source a section points to, with a plain note about its limits. */
+type Source = { label:string; href:string; note:string };
+type Section = [string,string,string[],Source?];
 type PageContent = { sections:Section[]; fit:string[]; related:[string,string][] };
 
 const SeoLandingPage = ({ path }: { path:string }) => {
@@ -54,6 +56,12 @@ const SeoLandingPage = ({ path }: { path:string }) => {
                     <ul style={{listStyle:"none",padding:0,margin:0,display:"grid",gap:9,maxWidth:760}}>
                       {section[2].map(item=><li key={item} style={{display:"flex",alignItems:"flex-start",gap:9,fontFamily:FONT_BODY,fontSize:13,color:C.text,lineHeight:1.55}}><Check size={15} color={C.gold} style={{flexShrink:0,marginTop:2}} />{item}</li>)}
                     </ul>
+                    {section[3] && (
+                      <div className="seo-landing__source">
+                        <a href={section[3].href} target="_blank" rel="noopener noreferrer">{section[3].label}</a>
+                        <p>{section[3].note}</p>
+                      </div>
+                    )}
                   </div>
                 </article>
               ))}

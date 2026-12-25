@@ -47,6 +47,12 @@ const PAYMENT_LOGOS = [
   { name: "PayFast", src: payfastLogo },
 ];
 
+const FORM_PREVIEW = [
+  { question: "Any allergies?", answer: "No" },
+  { question: "Taking any medication?", answer: "No" },
+  { question: "Agree to this treatment?", answer: "Yes" },
+];
+
 export const FeaturesSection = () => {
   const isMobile = useWindowWidth() < BP;
   return (
@@ -56,9 +62,9 @@ export const FeaturesSection = () => {
         <header className="home-features__header">
           <Eyebrow text="How it works" />
           <h2>From every booking to a <span>clearer business.</span></h2>
-          <p>Choose how clients pay. Record what happens. Understand what it means. See where you could grow.</p>
+          <p>Choose how clients pay. Protect your business. Record what happens. Understand what it means. See where you could grow.</p>
         </header>
-        <div id="home-features-track" className="home-features__grid" role="region" aria-label="Four stages of how NextSlot works" tabIndex={0}>
+        <div id="home-features-track" className="home-features__grid" role="region" aria-label="Five stages of how NextSlot works" tabIndex={0}>
           <article className="home-features__card">
             <div className="home-features__stage"><span>Get paid</span></div>
             <div className="home-features__visual">
@@ -75,6 +81,26 @@ export const FeaturesSection = () => {
             <p>PayShap on Starter. Yoco, iKhokha or PayFast on Flow and Professional.</p>
             <Link to="/payments" className="home-features__payments-link">
               See how payments work
+            </Link>
+          </article>
+          <article className="home-features__card">
+            <div className="home-features__stage"><span>Protect</span></div>
+            <div className="home-features__visual home-features__visual--form">
+              <div className="home-features__form">
+                <strong>Consultation form</strong>
+                {FORM_PREVIEW.map(({ question, answer }) => (
+                  <div className="home-features__form-row" key={question}>
+                    <span>{question}</span>
+                    <span className="home-features__form-answer">{answer}</span>
+                  </div>
+                ))}
+                <span className="home-features__growth-disclaimer">Example form</span>
+              </div>
+            </div>
+            <h3><span>Know</span> before they arrive.</h3>
+            <p>Health and consent questions are part of the booking, so you have a record if you ever need it.</p>
+            <Link to="/consultation-forms" className="home-features__payments-link">
+              See how consultation forms work
             </Link>
           </article>
           {GROUPS.map(group => <article className="home-features__card" key={group.stage}>
@@ -115,8 +141,8 @@ export const FeaturesSection = () => {
             {group.stage === "Capture" && <p className="home-features__card-footnote"><span aria-hidden="true">*</span> Starter plan workflow.</p>}
           </article>)}
         </div>
-        <CarouselDots trackId="home-features-track" count={GROUPS.length + 1} label="How NextSlot works" />
-        <p className="home-features__swipe-hint">Swipe to explore all four stages</p>
+        <CarouselDots trackId="home-features-track" count={GROUPS.length + 2} label="How NextSlot works" />
+        <p className="home-features__swipe-hint">Swipe to explore all five stages</p>
       </div>
     </section>
   );

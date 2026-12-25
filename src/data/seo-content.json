@@ -215,6 +215,10 @@
     ],
     "related": [
       [
+        "Consultation & consent forms",
+        "/consultation-forms"
+      ],
+      [
         "Business analytics",
         "/business-analytics"
       ],
@@ -388,6 +392,65 @@
       [
         "Business management software",
         "/business-management-software"
+      ]
+    ]
+  },
+  "/consultation-forms": {
+    "sections": [
+      [
+        "Know before they arrive.",
+        "The form is part of the booking, so first-time clients fill it in before they pay. You can plan a safer treatment, or call them first if something needs a conversation.",
+        [
+          "A ready-made form for your type of business",
+          "Questions such as allergies, medication and skin conditions",
+          "Returning clients can tell you what has changed",
+          "Your own questions on Professional"
+        ]
+      ],
+      [
+        "Ask for consent in writing.",
+        "A chat before the appointment is easy to forget and hard to prove. On Professional, you can add a consent question to your form in your own words.",
+        [
+          "Explain the treatment and its risks in plain language",
+          "Make the question required, so first-time clients can't skip it",
+          "Each answer is saved with the question you asked",
+          "Everything stays with that client's booking"
+        ]
+      ],
+      [
+        "Good records protect your business too.",
+        "If a client complains or makes a claim, you may be asked what they told you and what they agreed to. iTOO, a South African specialist insurer, names these among the protections a beauty or aesthetics business should have in place.",
+        [
+          "Telling clients what they need to know before treatment",
+          "Written informed consent",
+          "Aftercare and follow-up",
+          "Thorough records"
+        ],
+        {
+          "label": "Read iTOO's guide, Beauty in Insurance",
+          "href": "https://itoo.co.za/the-hub/beauty-in-insurance/",
+          "note": "Opens iTOO's website. NextSlot doesn't sell insurance or give insurance advice, and a form can't guarantee that a claim is paid. Ask your broker which forms and records your policy needs."
+        }
+      ]
+    ],
+    "fit": [
+      "Your treatments carry a risk of reactions or side effects.",
+      "You ask health questions on WhatsApp or paper.",
+      "You couldn't easily find what a client told you six months ago.",
+      "Your insurer or broker has asked for consent forms."
+    ],
+    "related": [
+      [
+        "Client management",
+        "/client-management"
+      ],
+      [
+        "Payments & deposits",
+        "/payments"
+      ],
+      [
+        "Online booking software",
+        "/online-booking-software"
       ]
     ]
   },

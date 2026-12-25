@@ -109,6 +109,16 @@
     "intro": "NextSlot connects payment activity to the booking it belongs to, helping independent service businesses collect deposits, track balances and reduce the admin around getting paid.",
     "schema": "page"
   },
+  "/consultation-forms": {
+    "title": "Online Consultation & Consent Forms | NextSlot",
+    "description": "Ask health and consent questions as part of the booking, and keep the answers with the appointment. Better records help protect your clients and your business.",
+    "indexable": true,
+    "lastmod": "2026-12-25",
+    "eyebrow": "Consultation & consent forms",
+    "h1": "We don't often think of insurance until we need it.",
+    "intro": "Online consultation forms help you protect your clients and your business. You know what matters before the appointment, and you have a record of it afterwards.",
+    "schema": "page"
+  },
   "/business-growth": {
     "title": "Business Growth Software for Service Businesses | NextSlot",
     "description": "Turn bookings, payments, client activity and operations into practical growth opportunities with Nexty and NextSlot business insights.",

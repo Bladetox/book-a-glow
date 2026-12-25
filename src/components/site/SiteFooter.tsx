@@ -21,6 +21,7 @@ const SiteFooter = () => (
               { to: "/online-booking-software", label: "Online booking" },
               { to: "/business-management-software", label: "Business management" },
               { to: "/client-management", label: "Client management" },
+              { to: "/consultation-forms", label: "Consultation forms" },
               { to: "/business-analytics", label: "Business analytics" },
               { to: "/business-growth", label: "Business growth" },
               { to: "/pricing", label: "Pricing" },
