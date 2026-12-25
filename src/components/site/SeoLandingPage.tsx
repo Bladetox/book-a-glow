@@ -14,8 +14,8 @@ type PageData = { title:string; description:string; indexable:boolean; eyebrow?:
 /** An outside source a section points to, with a plain note about its limits. */
 type Source = { label:string; href:string; note:string };
 type Section = [string,string,string[],Source?];
-/** `outsideCta` replaces the pricing button with a link to an outside site. */
-type PageContent = { outsideCta?:{ label:string; href:string }; sections:Section[]; fit:string[]; related:[string,string][] };
+/** `outsideCta` replaces every NextSlot button in the page body with a link to an outside site. */
+type PageContent = { outsideCta?:{ label:string; href:string }; note?:string; closing?:{ title:string; text:string }; sections:Section[]; fit:string[]; related:[string,string][] };
 
 const SeoLandingPage = ({ path }: { path:string }) => {
   usePageSEO(path);
@@ -23,6 +23,9 @@ const SeoLandingPage = ({ path }: { path:string }) => {
   // The JSON import is inferred as loose arrays; its entries follow the tuple shapes above.
   const page = (pageContent as unknown as Record<string,PageContent>)[path];
   if (!data || !page || !data.indexable) return null;
+  const outsideButton = page.outsideCta && (
+    <a href={page.outsideCta.href} target="_blank" rel="noopener noreferrer" className="marketing-cta">{page.outsideCta.label}</a>
+  );
 
   return (
     <MarketingLayout>
@@ -36,12 +39,13 @@ const SeoLandingPage = ({ path }: { path:string }) => {
             <p style={{fontSize:11,fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase",color:C.gold,margin:"0 0 16px",fontFamily:FONT_BODY}}>{data.eyebrow}</p>
             <h1 style={{fontFamily:FONT_DISPLAY,fontSize:"clamp(36px,5.5vw,66px)",lineHeight:1.03,letterSpacing:"-0.035em",color:C.text,margin:"0 0 22px",maxWidth:760}}>{data.h1}</h1>
             <p style={{fontFamily:FONT_BODY,fontSize:"clamp(16px,1.8vw,20px)",lineHeight:1.7,color:C.muted,maxWidth:680,margin:0}}>{data.intro}</p>
+            {page.note && <p className="seo-landing__note">{page.note}</p>}
             <div className="seo-landing__hero-actions">
-              <PrimaryCTA to="/onboarding">Start for free</PrimaryCTA>
-              {page.outsideCta ? (
-                <a href={page.outsideCta.href} target="_blank" rel="noopener noreferrer" className="marketing-cta">{page.outsideCta.label}</a>
-              ) : (
-                <PrimaryCTA to="/pricing">View pricing</PrimaryCTA>
+              {outsideButton ?? (
+                <>
+                  <PrimaryCTA to="/onboarding">Start for free</PrimaryCTA>
+                  <PrimaryCTA to="/pricing">View pricing</PrimaryCTA>
+                </>
               )}
             </div>
           </div>
@@ -91,9 +95,9 @@ const SeoLandingPage = ({ path }: { path:string }) => {
         </section>
 
         <section className="seo-landing__final-cta">
-          <h2 style={{fontFamily:FONT_DISPLAY,fontSize:"clamp(26px,3.5vw,42px)",lineHeight:1.1,color:C.text,margin:"0 0 14px"}}>More than bookings. Built for growth.</h2>
-          <p style={{fontFamily:FONT_BODY,fontSize:14,lineHeight:1.7,color:C.muted,maxWidth:560,margin:"0 auto 26px"}}>Get your booking page live, then let the system build a clearer picture of the business behind it.</p>
-          <PrimaryCTA to="/onboarding">Start for free</PrimaryCTA>
+          <h2 style={{fontFamily:FONT_DISPLAY,fontSize:"clamp(26px,3.5vw,42px)",lineHeight:1.1,color:C.text,margin:"0 auto 14px"}}>{page.closing?.title ?? "More than bookings. Built for growth."}</h2>
+          <p style={{fontFamily:FONT_BODY,fontSize:14,lineHeight:1.7,color:C.muted,maxWidth:560,margin:"0 auto 26px"}}>{page.closing?.text ?? "Get your booking page live, then let the system build a clearer picture of the business behind it."}</p>
+          {outsideButton ?? <PrimaryCTA to="/onboarding">Start for free</PrimaryCTA>}
         </section>
       </main>
       <SiteFooter />

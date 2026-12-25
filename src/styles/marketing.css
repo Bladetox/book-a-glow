@@ -920,3 +920,4 @@ html.marketing-page::-webkit-scrollbar, html.marketing-page *::-webkit-scrollbar
   .home-features__form .home-features__growth-disclaimer { margin-top: 6px; }
   .home-features__growth-insight-header { margin-bottom: 8px; }
 }
+.seo-landing__hero-copy > p.seo-landing__note { margin-top: 16px; color: #191714; font-weight: 600; font-size: 16px; }

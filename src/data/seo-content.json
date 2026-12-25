@@ -400,6 +400,11 @@
       "label": "Visit iTOO's website",
       "href": "https://itoo.co.za/"
     },
+    "note": "This step is optional, but highly advised.",
+    "closing": {
+      "title": "Protect your clients and your business.",
+      "text": "Adding your own consultation and consent questions is optional, but highly advised. Ask iTOO or your broker about cover for the work you do."
+    },
     "sections": [
       [
         "Know before they arrive.",
