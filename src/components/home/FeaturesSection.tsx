@@ -56,9 +56,27 @@ export const FeaturesSection = () => {
         <header className="home-features__header">
           <Eyebrow text="How it works" />
           <h2>From every booking to a <span>clearer business.</span></h2>
-          <p>Record what happens. Understand what it means. See where you could grow.</p>
+          <p>Choose how clients pay. Record what happens. Understand what it means. See where you could grow.</p>
         </header>
         <div id="home-features-track" className="home-features__grid" role="region" aria-label="Four stages of how NextSlot works" tabIndex={0}>
+          <article className="home-features__card">
+            <div className="home-features__stage"><span>Get paid</span></div>
+            <div className="home-features__visual">
+              <ul className="home-features__payments" aria-label="Payment options">
+                {PAYMENT_LOGOS.map(({ name, src, showName }) => (
+                  <li key={name}>
+                    <img src={src} alt={showName ? "" : name} loading="lazy" decoding="async" />
+                    {showName && <span>{name}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <h3><span>Choose</span> how clients pay you.</h3>
+            <p>PayShap on Starter. Yoco, iKhokha or PayFast on Flow and Professional.</p>
+            <Link to="/payments" className="home-features__payments-link">
+              See how payments work
+            </Link>
+          </article>
           {GROUPS.map(group => <article className="home-features__card" key={group.stage}>
             <div className="home-features__stage"><span>{group.stage}</span></div>
             <div className={`home-features__visual home-features__visual--${group.stage.toLowerCase()}${group.stage === "Grow" ? " home-features__visual--nexty" : " home-features__visual--image"}`}>
@@ -96,24 +114,6 @@ export const FeaturesSection = () => {
             <p>{group.description}</p>
             {group.stage === "Capture" && <p className="home-features__card-footnote"><span aria-hidden="true">*</span> Starter plan workflow.</p>}
           </article>)}
-          <article className="home-features__card">
-            <div className="home-features__stage"><span>Get paid</span></div>
-            <div className="home-features__visual">
-              <ul className="home-features__payments" aria-label="Payment options">
-                {PAYMENT_LOGOS.map(({ name, src, showName }) => (
-                  <li key={name}>
-                    <img src={src} alt={showName ? "" : name} loading="lazy" decoding="async" />
-                    {showName && <span>{name}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <h3><span>Choose</span> how clients pay you.</h3>
-            <p>PayShap on Starter. Yoco, iKhokha or PayFast on Flow and Professional.</p>
-            <Link to="/payments" className="home-features__payments-link">
-              See how payments work
-            </Link>
-          </article>
         </div>
         <CarouselDots trackId="home-features-track" count={GROUPS.length + 1} label="How NextSlot works" />
         <p className="home-features__swipe-hint">Swipe to explore all four stages</p>
