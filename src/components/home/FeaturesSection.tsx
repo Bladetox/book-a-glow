@@ -9,7 +9,7 @@ import payshapLogo from "../../assets/payshap.png";
 import yocoLogo from "../../assets/Yoco.svg";
 import ikhokhaLogo from "../../assets/ikhokha.svg";
 import payfastLogo from "../../assets/Payfast.webp";
-import protectImage from "../../assets/client-completing-consultation-form.webp";
+import protectImage from "../../assets/owner-reading-consultation-answers.webp";
 import growImage from "../../assets/barber-reading-nexty-recommendation.webp";
 
 const GROUPS = [
@@ -18,7 +18,7 @@ const GROUPS = [
     title: "Know before they arrive.",
     description: "Health and consent questions are part of the booking, so you have a record if you ever need it.",
     image: protectImage,
-    alt: "A client answering health and consent questions on a phone while booking",
+    alt: "A business owner reading a client's health and consent answers on a phone",
     imageFit: "cover",
     link: { to: "/consultation-forms", label: "See how consultation forms work" },
   },
