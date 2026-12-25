@@ -9,10 +9,19 @@ import payshapLogo from "../../assets/payshap.png";
 import yocoLogo from "../../assets/Yoco.svg";
 import ikhokhaLogo from "../../assets/ikhokha.svg";
 import payfastLogo from "../../assets/Payfast.webp";
-import { Orb } from "./Orb";
-import focusImage from "../../assets/scene-beauty-treatment-room-aspiration.webp";
+import protectImage from "../../assets/client-completing-consultation-form.webp";
+import growImage from "../../assets/barber-reading-nexty-recommendation.webp";
 
 const GROUPS = [
+  {
+    stage: "Protect",
+    title: "Know before they arrive.",
+    description: "Health and consent questions are part of the booking, so you have a record if you ever need it.",
+    image: protectImage,
+    alt: "A client answering health and consent questions on a phone while booking",
+    imageFit: "cover",
+    link: { to: "/consultation-forms", label: "See how consultation forms work" },
+  },
   {
     stage: "Capture",
     title: "Record the work as it happens.",
@@ -33,8 +42,8 @@ const GROUPS = [
     stage: "Grow",
     title: "See the opportunity.",
     description: "Spot quieter periods, recognise booking patterns and discover where your business has room to grow.",
-    image: focusImage,
-    alt: "Nexty highlights a potential opportunity in a service business schedule",
+    image: growImage,
+    alt: "A barber reading a Nexty recommendation about their quietest day on a phone",
     imageFit: "cover",
   },
 ];
@@ -45,12 +54,6 @@ const PAYMENT_LOGOS = [
   { name: "Yoco", src: yocoLogo },
   { name: "iKhokha", src: ikhokhaLogo },
   { name: "PayFast", src: payfastLogo },
-];
-
-const FORM_PREVIEW = [
-  { question: "Any allergies?", answer: "No" },
-  { question: "Taking any medication?", answer: "No" },
-  { question: "Agree to this treatment?", answer: "Yes" },
 ];
 
 export const FeaturesSection = () => {
@@ -83,65 +86,25 @@ export const FeaturesSection = () => {
               See how payments work
             </Link>
           </article>
-          <article className="home-features__card">
-            <div className="home-features__stage"><span>Protect</span></div>
-            <div className="home-features__visual home-features__visual--form">
-              <div className="home-features__form">
-                <strong>Consultation form</strong>
-                {FORM_PREVIEW.map(({ question, answer }) => (
-                  <div className="home-features__form-row" key={question}>
-                    <span>{question}</span>
-                    <span className="home-features__form-answer">{answer}</span>
-                  </div>
-                ))}
-                <span className="home-features__growth-disclaimer">Example form</span>
-              </div>
-            </div>
-            <h3><span>Know</span> before they arrive.</h3>
-            <p>Health and consent questions are part of the booking, so you have a record if you ever need it.</p>
-            <Link to="/consultation-forms" className="home-features__payments-link">
-              See how consultation forms work
-            </Link>
-          </article>
           {GROUPS.map(group => <article className="home-features__card" key={group.stage}>
             <div className="home-features__stage"><span>{group.stage}</span></div>
-            <div className={`home-features__visual home-features__visual--${group.stage.toLowerCase()}${group.stage === "Grow" ? " home-features__visual--nexty" : " home-features__visual--image"}`}>
+            <div className={`home-features__visual home-features__visual--${group.stage.toLowerCase()} home-features__visual--image`}>
               {group.stage === "Capture" && <span className="home-features__image-note" aria-hidden="true">*</span>}
-              {group.stage === "Grow" ? (
-                <div className="home-features__growth-insight">
-                  <div className="home-features__growth-insight-header">
-                    <span className="home-features__growth-orb"><Orb /></span>
-                    <span className="home-features__growth-identity">
-                      <strong>Nexty</strong>
-                      <span>Growth opportunity</span>
-                    </span>
-                    <span className="home-features__growth-sparkle" aria-hidden="true">✦</span>
-                  </div>
-                  <div className="home-features__growth-message">
-                    <span className="home-features__growth-message-title">Fill Your Quietest Day</span>
-                    <p>Tuesday is your slowest day. A targeted offer to your clients could help fill those gaps.</p>
-                  </div>
-                  <div className="home-features__growth-action">
-                    <span>View schedule</span>
-                  </div>
-                  <span className="home-features__growth-disclaimer">Illustrative insight</span>
-                </div>
-              ) : (
-                <img
-                  src={group.image}
-                  alt={group.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className={`home-features__image home-features__image--${group.imageFit}`}
-                />
-              )}
+              <img
+                src={group.image}
+                alt={group.alt}
+                loading="lazy"
+                decoding="async"
+                className={`home-features__image home-features__image--${group.imageFit}`}
+              />
             </div>
             <h3><span>{group.title.split(" ")[0]}</span>{" "}{group.title.split(" ").slice(1).join(" ")}</h3>
             <p>{group.description}</p>
             {group.stage === "Capture" && <p className="home-features__card-footnote"><span aria-hidden="true">*</span> Starter plan workflow.</p>}
+            {group.link && <Link to={group.link.to} className="home-features__payments-link">{group.link.label}</Link>}
           </article>)}
         </div>
-        <CarouselDots trackId="home-features-track" count={GROUPS.length + 2} label="How NextSlot works" />
+        <CarouselDots trackId="home-features-track" count={GROUPS.length + 1} label="How NextSlot works" />
         <p className="home-features__swipe-hint">Swipe to explore all five stages</p>
       </div>
     </section>

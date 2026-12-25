@@ -904,7 +904,8 @@ export const HOME_STYLES = `
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
-    object-position: center !important;
+    /* The phone sits low in this photo; show more of the space below it. */
+    object-position: center 80% !important;
     padding: 0 !important;
   }
   .home-features__image-note {

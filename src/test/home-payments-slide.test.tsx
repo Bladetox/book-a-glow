@@ -1,8 +1,7 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-vi.mock("@/components/home/Orb", () => ({ Orb: () => null }));
 import { FeaturesSection } from "@/components/home/FeaturesSection";
 
 it("shows every payment option and links to the payments page", () => {
@@ -13,5 +12,6 @@ it("shows every payment option and links to the payments page", () => {
   expect(stages).toEqual(["Get paid", "Protect", "Capture", "See", "Grow"]);
   expect(screen.getByRole("link", { name: /See how payments work/i }).getAttribute("href")).toBe("/payments");
   expect(screen.getByRole("link", { name: /See how consultation forms work/i }).getAttribute("href")).toBe("/consultation-forms");
+  expect(document.querySelectorAll(".home-features__visual--image img[alt]:not([alt=''])")).toHaveLength(4);
   expect(screen.getAllByRole("button", { name: /how nextslot works \d of 5/i })).toHaveLength(5);
 });
