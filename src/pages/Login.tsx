@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import "@/styles/marketing.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import SiteHeader from "@/components/site/SiteHeader";
@@ -8,6 +8,7 @@ import { C, FONT_BODY, FONT_DISPLAY } from "@/components/home/tokens";
 import { HOME_STYLES } from "@/components/home/homeStyles";
 import ResendConfirmation from "@/components/onboarding/ResendConfirmation";
 import { buildAdminUrl } from "@/lib/tenant-resolver";
+import { PAYMENT_SETUP_PATH } from "@/lib/paymentSetup";
 import {
   clearPendingOnboarding,
   createTenantFromPayload,
@@ -53,6 +54,7 @@ const labelStyle = {
 };
 
 const Login = () => {
+  const navigate = useNavigate();
   const [view, setView] = useState<ViewMode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -68,7 +70,7 @@ const Login = () => {
   const redirectedRef = useRef(false);
   const activationInFlightRef = useRef(false);
 
-  const redirectToTenant = async (accessToken: string, userId: string): Promise<SetupResult> => {
+  const redirectToTenant = useCallback(async (accessToken: string, userId: string): Promise<SetupResult> => {
     if (redirectedRef.current) return "redirected";
     if (activationInFlightRef.current) return "busy";
 
@@ -112,10 +114,10 @@ const Login = () => {
         return "no-details";
       }
 
-      const tenantId = await createTenantFromPayload(accessToken, pending);
+      await createTenantFromPayload(accessToken, pending);
       redirectedRef.current = true;
       await clearPendingOnboarding(userId);
-      window.location.href = buildAdminUrl(tenantId);
+      navigate(PAYMENT_SETUP_PATH, { replace: true });
       return "redirected";
     } catch (err) {
       setSetupFailed(true);
@@ -124,7 +126,7 @@ const Login = () => {
     } finally {
       activationInFlightRef.current = false;
     }
-  };
+  }, [navigate]);
 
   useEffect(() => {
     const {
@@ -141,7 +143,7 @@ const Login = () => {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [redirectToTenant]);
 
   useEffect(() => {
     void (async () => {
@@ -161,7 +163,7 @@ const Login = () => {
         setCheckingSession(false);
       }
     })();
-  }, []);
+  }, [redirectToTenant]);
 
   const resetMessages = () => {
     setError("");

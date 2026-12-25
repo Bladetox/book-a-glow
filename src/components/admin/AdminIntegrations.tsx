@@ -1047,7 +1047,11 @@ const PayshapCard = ({ settings, tenantId, onSaved }: PayshapCardProps) => {
         .select("phone")
         .eq("id", tenantId)
         .single();
-      const phone = tenantRow?.phone ?? "";
+      const phone = tenantRow?.phone?.trim() ?? "";
+      // Clients pay to this number, so PayShap can't be on without one.
+      if (newValue && !phone) {
+        throw new Error("Add your PayShap number first: Settings, then Contact Phone.");
+      }
 
       const rows = [
         { tenant_id: tenantId, key: "payshap_enabled", value: String(newValue) },
@@ -1159,7 +1163,7 @@ const PayshapCard = ({ settings, tenantId, onSaved }: PayshapCardProps) => {
                   )}
                   <p className="text-[11px] text-white/50 font-medium px-1">
                     This is the number clients will search for in their banking app to send payment.{" "}
-                    <span className="text-amber-400/70">Update it in your profile settings if it is incorrect.</span>
+                    <span className="text-amber-400/70">To add or change it, go to Settings, then Contact Phone.</span>
                   </p>
                 </div>
 

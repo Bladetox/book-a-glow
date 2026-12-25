@@ -19,6 +19,7 @@ const Book             = lazy(() => import("./pages/Book"));
 const Pricing          = lazy(() => import("./pages/Pricing"));
 const Login            = lazy(() => import("./pages/Login"));
 const Onboarding       = lazy(() => import("./pages/Onboarding"));
+const PaymentSetup     = lazy(() => import("./pages/PaymentSetup"));
 const Privacy          = lazy(() => import("./pages/Privacy"));
 const SiteTerms        = lazy(() => import("./pages/SiteTerms"));
 const Admin            = lazy(() => import("./pages/Admin"));
@@ -94,6 +95,7 @@ const MarketingRoutes = () => (
         <Route path="/pricing" element={<><SEO path="/pricing" /><Pricing /></>} />
         <Route path="/login" element={<><SEO path="/login" /><Login /></>} />
         <Route path="/onboarding" element={<><SEO path="/onboarding" /><Onboarding /></>} />
+        <Route path="/onboarding/payments" element={<><SEO path="/onboarding" /><PaymentSetup /></>} />
         <Route path="/signup" element={<Navigate to="/onboarding" replace />} />
         <Route path="/privacy" element={<><SEO path="/privacy" /><Privacy /></>} />
         <Route path="/terms" element={<><SEO path="/terms" /><SiteTerms /></>} />

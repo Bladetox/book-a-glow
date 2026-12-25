@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { businessThemes, getThemeCssVars } from "@/components/onboarding/themes";
 import { supabase } from "@/integrations/supabase/client";
 import { buildAdminUrl } from "@/lib/tenant-resolver";
+import { PAYMENT_SETUP_PATH } from "@/lib/paymentSetup";
 import ResendConfirmation from "@/components/onboarding/ResendConfirmation";
 import {
   clearDraft,
@@ -106,7 +107,7 @@ const PLANS: Plan[] = [
     features: [
       "Everything in Starter",
       "No PayShap",
-      "Yoco / Payfast at checkout",
+      "Yoco, PayFast or iKhokha at checkout",
       "Full automated workflow",
       "Deposit collection with balance tracking",
       "Client blocking with reason",
@@ -351,11 +352,11 @@ const Onboarding = () => {
           return;
         }
 
-        const tenantId = await createTenantFromPayload(session.access_token, pending);
+        await createTenantFromPayload(session.access_token, pending);
 
         redirectedRef.current = true;
         await clearPendingOnboarding(session.user.id);
-        window.location.href = buildAdminUrl(tenantId);
+        navigate(PAYMENT_SETUP_PATH, { replace: true });
       } catch (err) {
         creatingTenantRef.current = false;
         setSignedInEmail(session.user.email ?? "");
@@ -366,7 +367,7 @@ const Onboarding = () => {
         );
       }
     },
-    []
+    [navigate]
   );
 
   useEffect(() => {
@@ -545,8 +546,9 @@ const Onboarding = () => {
               </p>
             </div>
             <p className="text-sm text-muted-foreground max-w-sm">
-              You can open the link on any device. After that, connect your payments
-              from the dashboard to start taking bookings.
+              You can open the link on any device. Next, you'll choose how clients pay
+              you. If you don't have those details ready, you can skip it and add them
+              later in your dashboard.
             </p>
             <ResendConfirmation email={email} />
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
