@@ -20,6 +20,7 @@ const GROUPS = [
     image: protectImage,
     alt: "A business owner reading a client's health and consent answers on a phone",
     imageFit: "cover",
+    planNote: "Flow and Professional. Add your own questions on Professional.",
     link: { to: "/consultation-forms", label: "See how consultation forms work" },
   },
   {
@@ -29,6 +30,7 @@ const GROUPS = [
     image: captureImage,
     alt: "A business owner checking NextSlot on a phone while managing a payment",
     imageFit: "cover",
+    planNote: "Starter plan workflow.",
   },
   {
     stage: "See",
@@ -89,7 +91,7 @@ export const FeaturesSection = () => {
           {GROUPS.map(group => <article className="home-features__card" key={group.stage}>
             <div className="home-features__stage"><span>{group.stage}</span></div>
             <div className={`home-features__visual home-features__visual--${group.stage.toLowerCase()} home-features__visual--image`}>
-              {group.stage === "Capture" && <span className="home-features__image-note" aria-hidden="true">*</span>}
+              {group.planNote && <span className="home-features__image-note" aria-hidden="true">*</span>}
               <img
                 src={group.image}
                 alt={group.alt}
@@ -100,7 +102,7 @@ export const FeaturesSection = () => {
             </div>
             <h3><span>{group.title.split(" ")[0]}</span>{" "}{group.title.split(" ").slice(1).join(" ")}</h3>
             <p>{group.description}</p>
-            {group.stage === "Capture" && <p className="home-features__card-footnote"><span aria-hidden="true">*</span> Starter plan workflow.</p>}
+            {group.planNote && <p className="home-features__card-footnote"><span aria-hidden="true">*</span> {group.planNote}</p>}
             {group.link && <Link to={group.link.to} className="home-features__payments-link">{group.link.label}</Link>}
           </article>)}
         </div>

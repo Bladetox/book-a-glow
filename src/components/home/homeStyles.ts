@@ -920,6 +920,8 @@ export const HOME_STYLES = `
     font-weight: 700 !important;
     pointer-events: none !important;
   }
+  /* Gold is lost against the brown wood in this photo. */
+  .home-features__visual--protect .home-features__image-note { color: #FFFDFA !important; }
   .home-features__card-footnote {
     margin: 10px 0 0 !important;
     color: #74695C !important;
