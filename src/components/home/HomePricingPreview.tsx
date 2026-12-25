@@ -5,8 +5,8 @@ import { CarouselDots } from "./CarouselDots";
 
 const PLANS = [
   { name: "Starter", price: "R99", trial: "7-day free trial", headline: "Make it official", features: ["Move bookings out of your DMs", "A professional booking page", "Instant payments without EFT chasing"], available: true, audience: "For the solo owner ready to look and feel established", tone: "starter" },
-  { name: "Flow", price: "R399", trial: "30-day free trial", headline: "Secure your time", features: ["Automated online payments", "Automated booking confirmation", "Own your client relationships"], available: true, audience: "For the owner who understands time = money", tone: "flow" },
-  { name: "Professional", price: "R699", trial: "30-day free trial", headline: "Grow with confidence", features: ["Unlock your growth advisor, Nexty", "Automatic call-out fee calculation", "Custom domain"], available: true, audience: "For the established owner ready to grow with clarity", tone: "professional" },
+  { name: "Flow", price: "R399", trial: "30-day free trial", headline: "Secure your time", features: ["Automated online payments", "Automatic call-out fee calculation", "Own your client relationships"], available: true, audience: "For the owner who understands time = money", tone: "flow" },
+  { name: "Professional", price: "R699", trial: "30-day free trial", headline: "Grow with confidence", features: ["Unlock your growth advisor, Nexty", "Loyalty tracking for your regulars", "Custom domain"], available: true, audience: "For the established owner ready to grow with clarity", tone: "professional" },
   { name: "Studio", price: "R999", trial: null, headline: "Independent providers. Clear oversight.", features: ["Automated invoicing for independent service providers", "Structured dispute resolution", "Operational oversight without controlling how providers run their businesses"], available: false, audience: "For business owners who host independent service providers", tone: "studio" },
 ];
 

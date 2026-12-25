@@ -186,6 +186,22 @@
 .seo-landing__final-cta p { max-width: 560px; margin: 0 auto 32px; color: #51483D; font: 400 15px/1.7 'Inter', sans-serif; }
 
 .pricing-plan-cta { width: 100%; }
+.pricing-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: center; gap: 72px; max-width: 1200px; margin: 0 auto; padding: 128px 24px 56px; }
+.pricing-hero__copy { max-width: 560px; }
+.pricing-hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 32px 0 16px; }
+.pricing-hero__current { display: inline-block; margin: 28px 0 0; padding: 12px 20px; border: 1px solid rgba(126,96,58,0.24); border-radius: 10px; color: #000; font: 600 14px 'Inter', sans-serif; }
+.pricing-hero__light { position: relative; aspect-ratio: 5 / 6; overflow: hidden; border-radius: 20px; background: #C9BDA5; box-shadow: 0 20px 56px rgba(66,48,27,0.14); }
+.pricing-hero__light img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; display: block; }
+/* The price stands where the light lands. */
+.pricing-hero__price { position: absolute; inset: auto 0 17%; margin: 0; display: flex; flex-direction: column; align-items: center; color: #000; font: 600 15px/1.3 'Inter', sans-serif; }
+.pricing-hero__price strong { font: 800 clamp(5rem, 9vw, 8rem)/1 'Montserrat', sans-serif; letter-spacing: -0.04em; }
+.pricing-plans-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 1179px) { .pricing-plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .pricing-plans-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 899px) {
+  .pricing-hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 104px; }
+  .pricing-hero__light { aspect-ratio: 4 / 3; }
+}
 .pricing-faq-trigger { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; padding: 18px 20px; border: 0; background: transparent; text-align: left; cursor: pointer; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; color: #000; transition: color 0.2s ease; }
 .pricing-faq-trigger:hover { color: #94672F; }
  
@@ -273,9 +289,6 @@
   .marketing-cta-row > * { width: 100%; }
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .pricing-plans-grid { grid-template-columns: 1fr !important; max-width: 560px; margin-inline: auto; }
-}
 .marketing-cta.pricing-plan-cta.is-coming-soon, .marketing-cta.pricing-plan-cta:disabled { background: transparent; color: #74695C; border-color: rgba(126,96,58,0.4); cursor: not-allowed; }
 .marketing-cta.pricing-plan-cta.is-current { background: transparent; color: #000; border-color: #B88B52; }
 

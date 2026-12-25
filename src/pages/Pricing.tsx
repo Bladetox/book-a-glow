@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import MarketingLayout from "@/components/site/MarketingLayout";
@@ -8,78 +8,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { C, FONT_BODY, FONT_DISPLAY, MK, SECTION } from "@/components/home/tokens";
 import { PrimaryCTA } from "@/components/home/PrimaryCTA";
 import waIcon from "@/assets/whatsapp.png";
+import pricingLight from "@/assets/pricing-light.webp";
 
 
-// ─── Keyframes + IntersectionObserver reverse-scroll (desktop + mobile) ────────
-//
-// Enter  (.hero-bg-layer, .hero-scale-layer, .hero-text-layer)
-//   play forward blur/scale-in animations.
-//
-// Exit   (--out variants)
-//   play reverse blur/scale-out animations.
-//
-// IntersectionObserver uses threshold:[0,0.1] + rootMargin so it fires
-// reliably on iOS/Android touch scroll as well as desktop wheel scroll.
-// ───────────────────────────────────────────────────────────────────────────
-const KEYFRAME_ID = "pricing-hero-kf";
+// ─── Page-only styles ───
+const KEYFRAME_ID = "pricing-page-styles";
 if (typeof document !== "undefined" && !document.getElementById(KEYFRAME_ID)) {
   const s = document.createElement("style");
   s.id = KEYFRAME_ID;
   s.textContent = `
-    @keyframes heroBlurIn {
-      from { filter: blur(12px); opacity: 0; }
-      to   { filter: blur(0px);  opacity: 1; }
-    }
-    @keyframes heroBlurOut {
-      from { filter: blur(0px);  opacity: 1; }
-      to   { filter: blur(12px); opacity: 0; }
-    }
-    @keyframes heroScaleIn {
-      from { transform: scale(1.07); }
-      to   { transform: scale(1);    }
-    }
-    @keyframes heroScaleOut {
-      from { transform: scale(1);    }
-      to   { transform: scale(1.07); }
-    }
-    @keyframes heroTextIn {
-      from { filter: blur(8px); opacity: 0; }
-      to   { filter: blur(0px); opacity: 1; }
-    }
-    @keyframes heroTextOut {
-      from { filter: blur(0px); opacity: 1; }
-      to   { filter: blur(8px); opacity: 0; }
-    }
-
-    /* ── Enter ── */
-    .hero-bg-layer {
-      animation: heroBlurIn 2.6s cubic-bezier(0.25,0.46,0.45,0.94) 0.2s forwards;
-      opacity: 0;
-      will-change: filter, opacity;
-    }
-    .hero-scale-layer {
-      animation: heroScaleIn 2.6s cubic-bezier(0.25,0.46,0.45,0.94) 0.2s forwards;
-      transform: scale(1.07);
-      will-change: transform;
-    }
-    .hero-text-layer {
-      animation: heroTextIn 3s cubic-bezier(0.25,0.46,0.45,0.94) 1.2s forwards;
-      opacity: 0;
-      filter: blur(8px);
-      will-change: filter, opacity;
-    }
-
-    /* ── Exit (reverse) ── */
-    .hero-bg-layer--out {
-      animation: heroBlurOut 1.8s cubic-bezier(0.25,0.46,0.45,0.94) 0s forwards;
-    }
-    .hero-scale-layer--out {
-      animation: heroScaleOut 1.8s cubic-bezier(0.25,0.46,0.45,0.94) 0s forwards;
-    }
-    .hero-text-layer--out {
-      animation: heroTextOut 1.4s cubic-bezier(0.25,0.46,0.45,0.94) 0s forwards;
-    }
-
     /* ── Hide scrollbar on comparison table wrapper, keep scroll ── */
     .comparison-scroll-wrap {
       -ms-overflow-style: none;
@@ -117,6 +54,11 @@ if (typeof document !== "undefined" && !document.getElementById(KEYFRAME_ID)) {
       opacity: 0.93;
       animation: none;
       box-shadow: 0 8px 32px rgba(37,211,102,0.35), 0 2px 8px rgba(0,0,0,0.25);
+    }
+    /* Icon only on phones, so it does not cover the prices. */
+    @media (max-width: 767px) {
+      .wa-bubble { right: 16px; bottom: 16px; padding: 12px; }
+      .wa-bubble-text { display: none !important; }
     }
     .wa-bubble-icon {
       flex-shrink: 0;
@@ -179,8 +121,8 @@ const tiers = [
     name: "Starter",
     price: "R99",
     period: "/ month",
-    description: "While others charge you extra for the basics, your Starter plan automates the admin that drains your day.",
-    subline: "Your Starter plan automates:",
+    description: "Automates the admin that drains your day.",
+    subline: null,
     trialDays: 7,
     comingSoon: false,
     groups: [
@@ -191,6 +133,7 @@ const tiers = [
           "No manual EFT chasing: PayShap clears instantly in your bank account",
           "No back-and-forth WhatsApp chats: confirm the booking with one click",
           "Email notifications and pre-filled WhatsApp messages, one click away",
+          "Deposits, with the balance tracked for you",
           "Essential dashboard: less noise, just the basics you need",
         ],
       },
@@ -210,7 +153,7 @@ const tiers = [
     name: "Flow",
     price: "R399",
     period: "/ month",
-    description: "Payment options, deposits, and client control.",
+    description: "Card payments, call-outs and client control.",
     subline: null,
     trialDays: 30,
     comingSoon: false,
@@ -219,7 +162,9 @@ const tiers = [
         label: "Everything in Starter, plus",
         features: [
           "Yoco, iKhokha and PayFast payments",
-          "Deposit collection with balance tracking",
+          "Call-out bookings with the travel fee worked out for you",
+          "Ready-made consultation forms",
+          "Google Calendar sync",
           "Custom Terms and Conditions at checkout",
           "Client blocking with reason attached",
           "Revenue trends and business health metrics",
@@ -241,12 +186,12 @@ const tiers = [
       {
         label: "Everything in Flow, plus",
         features: [
-          "Call-out mode with travel fee calculation",
+          "Nexty, your growth advisor",
           "Loyalty tiers: New, Regular and VIP clients",
           "Tone-matched WhatsApp messages for client re-engagement",
           "Special occasions tracker (birthdays, etc.)",
           "Custom consultation form builder",
-          "AI-powered add-on suggestions during booking",
+          "Suggested add-ons during booking",
           "Custom domain (CNAME)",
           "Actionable recommendations panel",
         ],
@@ -304,9 +249,10 @@ const comparisonSections: FeatureSection[] = [
       { label: "Configurable notice and advance booking windows",    starter: true,  flow: true,  professional: true,  studio: true  },
       { label: "Deposit system (% configurable)",                    starter: true,  flow: true,  professional: true,  studio: true  },
       { label: "Fixed salon mode (clients come to you)",             starter: true,  flow: true,  professional: true,  studio: true  },
-      { label: "Mobile / call-out mode (travel fee calculation)",    starter: false, flow: false, professional: true,  studio: true  },
+      { label: "Mobile / call-out mode (travel fee calculation)",    starter: false, flow: true,  professional: true,   studio: true  },
       { label: "Admin-created bookings",                             starter: true,  flow: true,  professional: true,  studio: true  },
       { label: "Blocked time slots",                                 starter: true,  flow: true,  professional: true,  studio: true  },
+      { label: "Google Calendar sync",                               starter: false, flow: true,  professional: true,  studio: true  },
       { label: "Suggested add-ons at checkout",                      starter: false, flow: false, professional: true,  studio: true  },
     ],
   },
@@ -361,7 +307,7 @@ const comparisonSections: FeatureSection[] = [
     section: "Consultation Forms",
     rows: [
       { label: "Custom consultation form builder",                   starter: false, flow: false, professional: true,  studio: true  },
-      { label: "Consultation responses viewer and flagging",         starter: false, flow: false, professional: true,  studio: true  },
+      { label: "Ready-made consultation form and answers viewer",         starter: false, flow: true,  professional: true,   studio: true  },
     ],
   },
   {
@@ -376,10 +322,11 @@ const comparisonSections: FeatureSection[] = [
     section: "Analytics & Insights",
     rows: [
       { label: "Dashboard KPIs (bookings, revenue, pending)",        starter: true,  flow: true,  professional: true,  studio: true  },
-      { label: "Revenue trend chart",                                starter: true,  flow: true,  professional: true,  studio: true  },
-      { label: "Business health metrics (rebooking rate, etc.)",     starter: true,  flow: true,  professional: true,  studio: true  },
+      { label: "Revenue trend chart",                                starter: false, flow: true,  professional: true,   studio: true  },
+      { label: "Business health metrics (rebooking rate, etc.)",     starter: false, flow: true,  professional: true,   studio: true  },
+      { label: "Analytics charts (money, time, clients, lost revenue)", starter: false, flow: false, professional: true, studio: true },
       { label: "Actionable recommendations panel",                   starter: false, flow: false, professional: true,  studio: true  },
-      { label: "Nexty insights (prioritised, rand impact)",          starter: false, flow: false, professional: false, studio: true  },
+      { label: "Nexty insights (prioritised, rand impact)",          starter: false, flow: false, professional: true,  studio: true  },
     ],
   },
   {
@@ -394,7 +341,7 @@ const comparisonSections: FeatureSection[] = [
   {
     section: "Policies & Availability",
     rows: [
-      { label: "Custom T&Cs (client must accept at checkout)",       starter: false, flow: false, professional: true,  studio: true  },
+      { label: "Custom T&Cs (client must accept at checkout)",       starter: false, flow: true,  professional: true,   studio: true  },
       { label: "Operating hours per day of week",                    starter: true,  flow: true,  professional: true,  studio: true  },
       { label: "Blocked dates (public holidays, leave)",             starter: true,  flow: true,  professional: true,  studio: true  },
     ],
@@ -487,245 +434,45 @@ const CellValue = ({ value }: { value: boolean | string }) => {
     : <Minus style={{ height: 16, width: 16, color: C.faint, margin: "0 auto", display: "block" }} />;
 };
 
-// ─── PricingHero ─────────────────────────────────────────────────────────────
-//
-// IntersectionObserver uses threshold:[0,0.1] so it fires on both
-// desktop wheel scroll and mobile touch scroll (iOS/Android).
-// rootMargin nudges the trigger point slightly inside the viewport.
-// ───────────────────────────────────────────────────────────────────────────
+// ─── PricingHero ───
+// The picture sits in its own panel with only the price on it, so small text
+// never runs over the light lines.
 const PricingHero = ({
   pricingMode,
   manageTierMeta,
 }: {
   pricingMode: PricingMode;
   manageTierMeta: { label: string; rank: number } | null;
-}) => {
-  const starterTier = tiers.find((t) => t.name === "Starter")!;
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = heroRef.current;
-    if (!root) return;
-
-    const bgEl    = root.querySelector<HTMLElement>(".hero-bg-layer");
-    const scaleEl = root.querySelector<HTMLElement>(".hero-scale-layer");
-    const textEls = root.querySelectorAll<HTMLElement>(".hero-text-layer");
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          bgEl?.classList.remove("hero-bg-layer--out");
-          scaleEl?.classList.remove("hero-scale-layer--out");
-          textEls.forEach((el) => el.classList.remove("hero-text-layer--out"));
-        } else {
-          bgEl?.classList.add("hero-bg-layer--out");
-          scaleEl?.classList.add("hero-scale-layer--out");
-          textEls.forEach((el) => el.classList.add("hero-text-layer--out"));
-        }
-      },
-      {
-        threshold: [0, 0.1],
-        rootMargin: "0px 0px -5% 0px",
-      }
-    );
-
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={heroRef}
-      style={{
-        position: "relative",
-        width: "100%",
-        overflow: "hidden",
-      }}
-    >
-      {/* ── Layer 1: background ───────────────────────────────────────── */}
-      <div
-        className="hero-bg-layer"
-        style={{ position: "absolute", inset: 0, zIndex: 0 }}
-      >
-        <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: "url('https://iili.io/CFs98E7.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          opacity: 0.32,
-          filter: "saturate(0.55)",
-        }} />
-        <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: `linear-gradient(rgba(184,139,82,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(184,139,82,0.045) 1px, transparent 1px)`,
-          backgroundSize: "44px 44px",
-          mixBlendMode: "color-dodge" as const,
-          WebkitMaskImage: "radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)",
-          maskImage: "radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)",
-        } as React.CSSProperties} />
-        <div style={{
-          position: "absolute", inset: 0,
-          background: `radial-gradient(ellipse 70% 60% at 50% 50%, transparent 40%, ${C.bg} 100%)`,
-        }} />
-        <div style={{
-          position: "absolute", inset: 0,
-          background: `linear-gradient(to bottom, ${C.bg} 0%, transparent 18%, transparent 75%, ${C.bg} 100%)`,
-        }} />
-      </div>
-
-      {/* ── Content column ────────────────────────────────────────────── */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 2,
-          display: "flex",
-          flexDirection: "column" as const,
-          alignItems: "center",
-          textAlign: "center" as const,
-          paddingTop: 120,
-          paddingBottom: 56,
-          paddingLeft: 24,
-          paddingRight: 24,
-        }}
-      >
-        <p className="hero-text-layer" style={{ ...MK.eyebrow, margin: "0 0 10px" }}>
-          What it costs
-        </p>
-
-        <h1
-          className="hero-scale-layer"
-          style={{
-            fontFamily: FONT_DISPLAY,
-            fontSize: "clamp(100px, 22vw, 260px)",
-            fontWeight: 800,
-            color: C.text,
-            lineHeight: 1,
-            letterSpacing: "-0.03em",
-            userSelect: "none" as const,
-            display: "block",
-            textShadow: "0 0 120px rgba(184,139,82,0.18)",
-            margin: 0,
-          }}
-        >
-          R99<span className="sr-only"> per month, Starter plan</span>
-        </h1>
-
-        <div
-          className="hero-text-layer"
-          style={{
-            marginTop: 28,
-            width: "100%",
-            maxWidth: 520,
-            display: "flex",
-            flexDirection: "column" as const,
-            alignItems: "center",
-            gap: 0,
-          }}
-        >
-          <div style={{
-            width: "100%",
-            display: "flex",
-            flexDirection: "column" as const,
-            gap: 20,
-            marginBottom: 28,
-            textAlign: "left" as const,
-          }}>
-            {starterTier.groups.map((group) => (
-              <div key={group.label}>
-                <p style={{
-                  fontSize: 10,
-                  fontWeight: 700,
-                  letterSpacing: "0.10em",
-                  textTransform: "uppercase" as const,
-                  color: C.faint,
-                  margin: "0 0 8px 0",
-                  fontFamily: FONT_BODY,
-                }}>
-                  {group.label}
-                </p>
-                <ul style={{
-                  listStyle: "none",
-                  padding: 0,
-                  margin: 0,
-                  display: "flex",
-                  flexDirection: "column" as const,
-                  gap: 8,
-                }}>
-                  {group.features.map((f) => (
-                    <li
-                      key={f}
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        gap: 10,
-                        fontSize: 13,
-                        color: C.text,
-                        fontFamily: FONT_BODY,
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      <Check style={{ height: 13, width: 13, marginTop: 3, color: C.gold, flexShrink: 0 }} />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          {/* CTA ─ no arrow */}
-          {pricingMode === "manage" ? (
-            <div style={{
-              display: "inline-flex", alignItems: "center", justifyContent: "center",
-              fontSize: 14, fontWeight: 600, fontFamily: FONT_BODY,
-              padding: "13px 28px", borderRadius: 12,
-              background: "rgba(184,139,82,0.10)",
-              border: "1px solid rgba(184,139,82,0.25)",
-              color: C.text,
-            }}>
-              You are on the {manageTierMeta?.label ?? "Starter"} plan
-            </div>
-          ) : (
+}) => (
+  <section className="pricing-hero">
+    <div className="pricing-hero__copy">
+      <p style={MK.eyebrow}>Pricing</p>
+      <h1 style={MK.h1}>Start small. <span style={MK.accent}>Move up when you’re ready.</span></h1>
+      <p style={MK.lead}>
+        Starter takes your bookings and PayShap payments. Flow adds card payments and call‑outs. Professional shows you where to grow.
+      </p>
+      {pricingMode === "manage" ? (
+        <p className="pricing-hero__current">You are on the {manageTierMeta?.label ?? "Starter"} plan</p>
+      ) : (
+        <>
+          <div className="pricing-hero__actions">
             <PrimaryCTA to="/onboarding">Start Free Trial</PrimaryCTA>
-          )}
-
-          {/* 7-day trial badge */}
-          {pricingMode === "signup" && (
-            <div style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              marginTop: 12,
-              padding: "5px 14px",
-              borderRadius: 12,
-              background: "rgba(184,139,82,0.08)",
-              border: "1px solid rgba(184,139,82,0.20)",
-              fontFamily: FONT_BODY,
-              fontSize: 11,
-              fontWeight: 600,
-              color: C.muted,
-              letterSpacing: "0.01em",
-            }}>
-              <span style={{ color: C.gold, fontWeight: 700 }}>7-day</span>
-              free trial. Flow, Professional &amp; Studio get 30 days.
-            </div>
-          )}
-
-          <p style={{
-            fontSize: 12,
-            color: C.faint,
-            fontFamily: FONT_BODY,
-            margin: "10px 0 0 0",
-            letterSpacing: "0.01em",
-          }}>
-            Start right. Focus on your craft, not admin.
-          </p>
-        </div>
-      </div>
+            <a href="#plans" className="marketing-cta marketing-cta--secondary">Compare plans</a>
+          </div>
+          <p style={MK.small}>Starter is free for 7 days. Flow and Professional are free for 30. No payment required.</p>
+        </>
+      )}
     </div>
-  );
-};
+    <div className="pricing-hero__light">
+      <img src={pricingLight} alt="" width={690} height={863} />
+      <p className="pricing-hero__price">
+        <span>Starter</span>
+        <strong>R99</strong>
+        <span>per month</span>
+      </p>
+    </div>
+  </section>
+);
 
 // ─── Main Pricing Component ───────────────────────────────────────────────────
 const Pricing = () => {
@@ -807,16 +554,12 @@ const Pricing = () => {
     }
   };
 
-  const nonStarterTiers = tiers.filter((t) => t.name !== "Starter");
-
   return (
     <MarketingLayout>
       <SiteHeader />
 
       {/* ── 1. HERO ─────────────────────────────────────────────────────── */}
-      {!loadingTenantContext && (
-        <PricingHero pricingMode={pricingMode} manageTierMeta={manageTierMeta} />
-      )}
+      <PricingHero pricingMode={pricingMode} manageTierMeta={manageTierMeta} />
 
       {/* ── 2. PLANS GRID ───────────────────────────────────────────────── */}
       <div
@@ -830,7 +573,7 @@ const Pricing = () => {
           padding: "0 24px",
         }}
       >
-        <div style={{ marginBottom: 40, textAlign: "center", paddingTop: 8 }}>
+        <div style={{ marginBottom: 40, textAlign: "center", paddingTop: 24 }}>
           <p style={MK.eyebrow}>Plans</p>
           <h2 style={{ ...MK.h2, margin: 0 }}>Pick the plan that fits where you are.</h2>
         </div>
@@ -840,10 +583,9 @@ const Pricing = () => {
         )}
 
         <div
-          style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}
           className="pricing-plans-grid"
         >
-          {nonStarterTiers.map((tier) => {
+          {tiers.map((tier) => {
             const tierPlan = planKeyMap[tier.name];
             const isCurrent = pricingMode === "manage" && currentPlan === tierPlan;
             const isUpgrade = pricingMode === "manage" && !!currentPlan && planRank[tierPlan] > planRank[currentPlan];
@@ -890,7 +632,7 @@ const Pricing = () => {
                       display: "inline-flex", alignItems: "center", gap: 6,
                       fontSize: 10, fontWeight: 700, letterSpacing: "0.09em",
                       textTransform: "uppercase" as const,
-                      padding: "3px 10px", borderRadius: 12, marginBottom: 10,
+                      padding: "3px 10px", borderRadius: 12, position: "absolute", top: 12, right: 12,
                       background: "rgba(184,139,82,0.08)",
                       border: "1px solid rgba(184,139,82,0.20)",
                       color: C.gold, fontFamily: FONT_BODY,
@@ -900,7 +642,7 @@ const Pricing = () => {
                   )}
                   <h3 style={{ ...MK.h3, marginBottom: 4 }}>{tier.name}</h3>
                   <div style={{ marginBottom: 6 }}>
-                    <span style={{ fontFamily: FONT_DISPLAY, fontSize: 28, fontWeight: 700, color: C.text }}>{tier.price}</span>
+                    <span style={{ fontFamily: FONT_DISPLAY, fontSize: 28, fontWeight: 700, color: C.text }}>{tier.price}</span>{" "}
                     <span style={{ fontSize: 13, color: C.muted, fontFamily: FONT_BODY }}>{tier.period}</span>
                   </div>
                   <p style={{ fontSize: 13, color: C.muted, fontFamily: FONT_BODY, lineHeight: 1.5 }}>{tier.description}</p>
