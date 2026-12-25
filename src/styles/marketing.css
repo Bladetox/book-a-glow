@@ -13,6 +13,8 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+/* Same typeface and weight as the headings. Inter is only loaded up to 600. */
+.site-wordmark { font-family: 'Montserrat', sans-serif; font-weight: 800; }
 .site-header__wordmark-next { color: #000000; font-weight: 800; letter-spacing: -0.04em; }
 .site-header__wordmark-slot { color: #B88B52; font-weight: 800; letter-spacing: -0.04em; }
 .site-header__nav-link { color: #51483D; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
