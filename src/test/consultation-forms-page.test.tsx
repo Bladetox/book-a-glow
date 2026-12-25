@@ -12,13 +12,12 @@ it("explains the forms, links safely to iTOO and doesn't promise a paid claim", 
   expect(link.getAttribute("href")).toBe("https://itoo.co.za/the-hub/beauty-in-insurance/");
   expect(link.getAttribute("rel")).toContain("noopener");
   const main = within(screen.getByRole("main"));
-  const buttons = main.getAllByRole("link", { name: "Visit iTOO's website" });
-  expect(buttons).toHaveLength(2);
-  for (const button of buttons) {
-    expect(button.getAttribute("href")).toBe("https://itoo.co.za/");
-    expect(button.getAttribute("target")).toBe("_blank");
-  }
-  expect(main.queryByRole("link", { name: /view pricing|start for free/i })).toBeNull();
-  expect(main.getByText("This step is optional, but highly advised.")).toBeTruthy();
+  // iTOO appears once, as advice; the buttons belong to NextSlot and sit in the closing section.
+  expect(main.getAllByRole("link").filter(a => a.getAttribute("href")?.includes("itoo.co.za"))).toEqual([link]);
+  const closing = within(screen.getByRole("heading", { name: "Set up your forms with NextSlot." }).parentElement!);
+  expect(closing.getByRole("link", { name: "Start for free" }).getAttribute("href")).toBe("/onboarding");
+  expect(closing.getByRole("link", { name: "View pricing" }).getAttribute("href")).toBe("/pricing");
+  expect(main.getAllByRole("link", { name: /start for free|view pricing/i })).toHaveLength(2);
+  expect(main.queryByText(/optional/i)).toBeNull();
   expect(screen.getByText(/can't guarantee that a claim is paid/i)).toBeTruthy();
 });

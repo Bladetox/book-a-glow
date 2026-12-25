@@ -396,14 +396,9 @@
     ]
   },
   "/consultation-forms": {
-    "outsideCta": {
-      "label": "Visit iTOO's website",
-      "href": "https://itoo.co.za/"
-    },
-    "note": "This step is optional, but highly advised.",
     "closing": {
-      "title": "Protect your clients and your business.",
-      "text": "Adding your own consultation and consent questions is optional, but highly advised. Ask iTOO or your broker about cover for the work you do."
+      "title": "Set up your forms with NextSlot.",
+      "text": "NextSlot gives you the booking page, the consultation form and the record of each answer. Your insurance stays between you and your insurer or broker."
     },
     "sections": [
       [
