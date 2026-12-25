@@ -91,7 +91,9 @@ export const HOME_STYLES = `
   .feat-carousel > *.edge-right { opacity: 0.45; }
   .feat-carousel > *.active-card { opacity: 1; }
 
-  .proof-track { animation: proofScroll 28s linear infinite; }
+  /* Slower than the old 28s because the icons make the track longer; same pace on screen. */
+  .proof-track { animation: proofScroll 32s linear infinite; }
+  .proof-icon { width: 26px; height: 26px; flex-shrink: 0; }
   .proof-track:hover { animation-play-state: paused; }
 
   @media (prefers-reduced-motion: reduce) {

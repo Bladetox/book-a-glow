@@ -1,19 +1,29 @@
 import { FONT_BODY } from "./tokens";
+import {
+  BookingIcon,
+  FormIcon,
+  VideoIcon,
+  PaymentIcon,
+  DepositIcon,
+  HistoryIcon,
+  CalendarIcon,
+  LoyaltyIcon,
+  InsightsIcon,
+  NextyIcon,
+} from "./ProofTickerIcons";
 
 const ITEMS = [
-  "Online bookings",
-  "Online consultation & consent forms",
-  "Video consultations",
-  "Trusted payments (PayShap, Yoco, iKhokha, PayFast)",
-  "Deposits",
-  "Client history",
-  "Calendar & availability",
-  "Loyalty & retention",
-  "Business insights",
-  "Nexty recommendations",
+  { label: "Online bookings", Icon: BookingIcon },
+  { label: "Online consultation & consent forms", Icon: FormIcon },
+  { label: "Video consultations", Icon: VideoIcon },
+  { label: "Trusted payments (PayShap, Yoco, iKhokha, PayFast)", Icon: PaymentIcon },
+  { label: "Deposits", Icon: DepositIcon },
+  { label: "Client history", Icon: HistoryIcon },
+  { label: "Calendar & availability", Icon: CalendarIcon },
+  { label: "Loyalty & retention", Icon: LoyaltyIcon },
+  { label: "Business insights", Icon: InsightsIcon },
+  { label: "Nexty recommendations", Icon: NextyIcon },
 ];
-
-const GOLD = "#B88B52";
 
 export const ProofTicker = () => (
   <div className="home-proof-ticker" style={{
@@ -27,20 +37,17 @@ export const ProofTicker = () => (
       className="proof-track"
       style={{ display: "flex", gap: 0, width: "max-content" }}
     >
-      {[...ITEMS, ...ITEMS].map((item, i) => (
-        <div key={i} style={{
+      {[...ITEMS, ...ITEMS].map(({ label, Icon }, i) => (
+        <div key={i} aria-hidden={i >= ITEMS.length || undefined} style={{
           display: "inline-flex", alignItems: "center", gap: 10,
-          padding: "0 28px",
+          padding: "0 24px",
           fontFamily: FONT_BODY,
-          fontSize: 12, fontWeight: 500,
+          fontSize: 13, fontWeight: 600,
           color: "#51483D",
           whiteSpace: "nowrap",
         }}>
-          <span style={{
-            width: 5, height: 5, borderRadius: "50%",
-            background: GOLD, display: "inline-block", flexShrink: 0,
-          }} />
-          {item}
+          <Icon />
+          {label}
         </div>
       ))}
     </div>
