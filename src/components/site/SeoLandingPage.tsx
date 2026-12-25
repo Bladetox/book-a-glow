@@ -14,7 +14,8 @@ type PageData = { title:string; description:string; indexable:boolean; eyebrow?:
 /** An outside source a section points to, with a plain note about its limits. */
 type Source = { label:string; href:string; note:string };
 type Section = [string,string,string[],Source?];
-type PageContent = { sections:Section[]; fit:string[]; related:[string,string][] };
+/** `outsideCta` replaces the pricing button with a link to an outside site. */
+type PageContent = { outsideCta?:{ label:string; href:string }; sections:Section[]; fit:string[]; related:[string,string][] };
 
 const SeoLandingPage = ({ path }: { path:string }) => {
   usePageSEO(path);
@@ -37,9 +38,11 @@ const SeoLandingPage = ({ path }: { path:string }) => {
             <p style={{fontFamily:FONT_BODY,fontSize:"clamp(16px,1.8vw,20px)",lineHeight:1.7,color:C.muted,maxWidth:680,margin:0}}>{data.intro}</p>
             <div className="seo-landing__hero-actions">
               <PrimaryCTA to="/onboarding">Start for free</PrimaryCTA>
-              <PrimaryCTA to="/pricing">
-                View pricing
-              </PrimaryCTA>
+              {page.outsideCta ? (
+                <a href={page.outsideCta.href} target="_blank" rel="noopener noreferrer" className="marketing-cta">{page.outsideCta.label}</a>
+              ) : (
+                <PrimaryCTA to="/pricing">View pricing</PrimaryCTA>
+              )}
             </div>
           </div>
         </section>

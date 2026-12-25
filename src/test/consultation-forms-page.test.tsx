@@ -11,5 +11,9 @@ it("explains the forms, links safely to iTOO and doesn't promise a paid claim", 
   const link = screen.getByRole("link", { name: /iTOO's guide/i });
   expect(link.getAttribute("href")).toBe("https://itoo.co.za/the-hub/beauty-in-insurance/");
   expect(link.getAttribute("rel")).toContain("noopener");
+  const partner = screen.getByRole("link", { name: "Visit iTOO's website" });
+  expect(partner.getAttribute("href")).toBe("https://itoo.co.za/");
+  expect(partner.getAttribute("target")).toBe("_blank");
+  expect(screen.queryByRole("link", { name: /view pricing/i })).toBeNull();
   expect(screen.getByText(/can't guarantee that a claim is paid/i)).toBeTruthy();
 });
